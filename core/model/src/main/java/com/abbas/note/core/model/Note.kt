@@ -1,0 +1,13 @@
+package com.abbas.note.core.model
+
+data class Note(
+    val id: Int = 0,
+    val title: String,
+    val content: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val color: Int,
+    val showContent: Boolean = true,
+    val status: NoteStatus,
+    val folder: Folder
+)

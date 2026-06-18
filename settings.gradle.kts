@@ -1,6 +1,7 @@
 pluginManagement {
     includeBuild("build-logic")
     repositories {
+        maven { url = uri("https://maven.myket.ir") }
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -10,18 +11,17 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
-        maven { url = uri("https://maven.myket.ir") }
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+//plugins {
+//    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+//}
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
-        maven { url = uri("https://maven.myket.ir") }
     }
 }
 

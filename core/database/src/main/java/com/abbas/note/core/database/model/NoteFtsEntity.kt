@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
 data class NoteFtsEntity(
     @PrimaryKey
     @CI(name = "rowid")
-    val id: Int,
+    val id: Long,
     val title: String,
     val content: String
 )

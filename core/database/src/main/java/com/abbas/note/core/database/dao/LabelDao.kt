@@ -12,19 +12,19 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface LabelDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLabel(vararg labels: LabelEntity): Int
+    suspend fun insertLabel(label: LabelEntity): Long
 
     @Delete
-    suspend fun deleteLabel(vararg labels: LabelEntity): Int
+    suspend fun deleteLabel(label: LabelEntity): Int
 
     @Update
-    suspend fun updateLabel(vararg labels: LabelEntity): Int
+    suspend fun updateLabel(label: LabelEntity): Int
 
     @Query("SELECT * FROM label")
     fun loadLabels(): Flow<List<LabelEntity>>
 
     @Query("SELECT * FROM label WHERE id = :id")
-    suspend fun getLabelById(id: Int): LabelEntity?
+    suspend fun getLabelById(id: Long): LabelEntity?
 
     @Query("""
         SELECT label.* FROM label 
@@ -32,5 +32,12 @@ interface LabelDao {
         ON label.id = note_label_cross_ref.label_id 
         WHERE note_label_cross_ref.note_id = :noteId
     """)
-    fun getLabelsByNoteId(noteId: Int): Flow<List<LabelEntity>>
+    fun getLabelsByNoteId(noteId: Long): Flow<List<LabelEntity>>
+
+    @Query("""
+        SELECT label.* FROM label 
+        JOIN label_fts ON label.id = label_fts.rowid 
+        WHERE label_fts MATCH :searchQuery
+    """)
+    fun searchLabels(searchQuery: String): Flow<List<LabelEntity>>
 }

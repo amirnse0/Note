@@ -5,11 +5,11 @@ import androidx.room.Entity
 import androidx.room.Fts4
 import androidx.room.PrimaryKey
 
-@Fts4
+@Fts4(contentEntity = LabelEntity::class)
 @Entity(tableName = "label_fts")
 class LabelFtsEntity(
     @PrimaryKey
     @CI(name = "rowid")
-    val id: Int,
+    val id: Long,
     val name: String
 )

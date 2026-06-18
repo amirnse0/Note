@@ -7,7 +7,7 @@ import androidx.room.ColumnInfo as CI
 @Entity(tableName = "note")
 data class NoteEntity(
     @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    val id: Long = 0,
     val title: String,
     val content: String,
     @CI(name = "created_at")
@@ -19,5 +19,5 @@ data class NoteEntity(
     val showContent: Boolean = true,
     val status: String,
     @CI(name = "folder_id")
-    val folderId: Int? = null,
+    val folderId: Long? = null,
 )

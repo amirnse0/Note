@@ -1,6 +1,6 @@
 package com.abbas.note.core.database
 
-import com.abbas.note.core.database.model.ROOT_FOLDER_ID
+import com.abbas.note.core.model.ROOT_FOLDER_ID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

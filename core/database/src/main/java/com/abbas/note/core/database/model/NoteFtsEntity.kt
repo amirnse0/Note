@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 
 @Fts4(contentEntity = NoteEntity::class)
 @Entity(tableName = "note_fts")
-data class NoteFtsEntity(
+internal data class NoteFtsEntity(
     @PrimaryKey
     @CI(name = "rowid")
     val id: Long,

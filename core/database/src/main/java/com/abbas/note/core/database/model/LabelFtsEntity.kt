@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 
 @Fts4(contentEntity = LabelEntity::class)
 @Entity(tableName = "label_fts")
-class LabelFtsEntity(
+internal class LabelFtsEntity(
     @PrimaryKey
     @CI(name = "rowid")
     val id: Long,

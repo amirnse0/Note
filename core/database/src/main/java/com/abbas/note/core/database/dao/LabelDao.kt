@@ -21,7 +21,7 @@ interface LabelDao {
     suspend fun updateLabel(label: LabelEntity): Int
 
     @Query("SELECT * FROM label")
-    fun loadLabels(): Flow<List<LabelEntity>>
+    fun getAllLabels(): Flow<List<LabelEntity>>
 
     @Query("SELECT * FROM label WHERE id = :id")
     suspend fun getLabelById(id: Long): LabelEntity?

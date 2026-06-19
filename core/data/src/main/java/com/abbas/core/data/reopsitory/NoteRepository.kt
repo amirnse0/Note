@@ -1,0 +1,16 @@
+package com.abbas.core.data.reopsitory
+
+import com.abbas.note.core.model.Note
+import kotlinx.coroutines.flow.Flow
+
+interface NoteRepository {
+    suspend fun insertNote(note: Note): Long
+    suspend fun updateNote(note: Note)
+    suspend fun deleteNote(note: Note)
+    suspend fun getNoteById(noteId: Int): Note?
+    suspend fun insertNoteWithLabels(note: Note, labelIds: List<Int>)
+
+    fun getNotesInFolder(folderId: Int): Flow<List<Note>>
+    fun getNotesByLabel(labelId: Int): Flow<List<Note>>
+    fun searchNotes(query: String): Flow<List<Note>>
+}

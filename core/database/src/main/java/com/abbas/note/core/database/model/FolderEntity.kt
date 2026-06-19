@@ -20,3 +20,9 @@ fun FolderEntity.asExternalModel() = Folder(
     name = name,
     parentFolderId = parentFolderId
 )
+
+fun Folder.asEntityModel() = FolderEntity(
+    id = id,
+    name = name,
+    parentFolderId = parentFolderId
+)

@@ -1,0 +1,54 @@
+package com.abbas.core.data.reopsitory
+
+import com.abbas.note.core.database.dao.NoteDao
+import com.abbas.note.core.database.model.asEntityModel
+import com.abbas.note.core.database.model.asExternalModel
+import com.abbas.note.core.model.Note
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+class DefaultNoteRepository @Inject constructor(
+    private val noteDao: NoteDao
+): NoteRepository {
+    override suspend fun insertNote(note: Note): Long {
+        return noteDao.insertNote(note.asEntityModel())
+    }
+
+    override suspend fun updateNote(note: Note) {
+        noteDao.updateNote(note.asEntityModel())
+    }
+
+    override suspend fun deleteNote(note: Note) {
+        noteDao.deleteNote(note.asEntityModel())
+    }
+
+    override suspend fun getNoteById(noteId: Int): Note? {
+        return noteDao.getNoteById(noteId.toLong())?.asExternalModel()
+    }
+
+    override suspend fun insertNoteWithLabels(
+        note: Note,
+        labelIds: List<Int>
+    ) {
+        noteDao.insertNoteWithLabels(note.asEntityModel(), labelIds.map { it.toLong() })
+    }
+
+    override fun getNotesInFolder(folderId: Int): Flow<List<Note>> {
+        return noteDao.getNotesInFolder(folderId.toLong()).map { noteEntities ->
+            noteEntities.map { it.asExternalModel() }
+        }
+    }
+
+    override fun getNotesByLabel(labelId: Int): Flow<List<Note>> {
+        return noteDao.getNotesByLabel(labelId.toLong()).map { noteEntities ->
+            noteEntities.map { it.asExternalModel() }
+        }
+    }
+
+    override fun searchNotes(query: String): Flow<List<Note>> {
+        return noteDao.searchNotes(query).map { noteEntities ->
+            noteEntities.map { it.asExternalModel() }
+        }
+    }
+}

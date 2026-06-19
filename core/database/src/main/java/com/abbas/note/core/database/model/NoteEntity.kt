@@ -36,3 +36,15 @@ fun NoteEntity.asExternalModel() = Note(
     status = NoteStatus.valueOf(status),
     folderId = folderId
 )
+
+fun Note.asEntityModel() = NoteEntity(
+    id = id,
+    title = title,
+    content = content,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    color = color,
+    showContent = showContent,
+    status = status.toString(),
+    folderId = folderId
+)

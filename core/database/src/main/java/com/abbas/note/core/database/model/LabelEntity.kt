@@ -15,3 +15,8 @@ fun LabelEntity.asExternalModel() = Label(
     id = id,
     name = name
 )
+
+fun Label.asEntityModel() = LabelEntity(
+    id = id,
+    name = name
+)

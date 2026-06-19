@@ -15,7 +15,7 @@ internal class LabelDaoTest: DatabaseTest() {
     @Test
     fun `add label works correctly`() = runTest {
         labelDao.insertLabel(FAKE_LABEL)
-        val labels = labelDao.loadLabels().first()
+        val labels = labelDao.getAllLabels().first()
 
         assertEquals("There is no label in the db", 1, labels.size)
         assertTrue("Added label not found", labels.any{ it.name == FAKE_LABEL.name})
@@ -29,7 +29,7 @@ internal class LabelDaoTest: DatabaseTest() {
         labelDao.insertLabel(label2)
         labelDao.deleteLabel(FAKE_LABEL.copy(id = labelId1))
 
-        val labels = labelDao.loadLabels().first()
+        val labels = labelDao.getAllLabels().first()
         assertEquals(1, labels.size)
         assertTrue("Added label not found", labels.any{ it.name == label2.name})
         assertFalse("Deleted label found", labels.any{ it.name == label1.name})
@@ -43,7 +43,7 @@ internal class LabelDaoTest: DatabaseTest() {
         labelDao.insertLabel(label2)
         labelDao.updateLabel(FAKE_LABEL.copy(id = labelId1, name = "Updated"))
 
-        val labels = labelDao.loadLabels().first()
+        val labels = labelDao.getAllLabels().first()
         assertEquals(2, labels.size)
         assertFalse("Label does not updated", labels.any{ it.name == label1.name})
     }

@@ -9,6 +9,7 @@ import com.abbas.note.core.database.dao.LabelDao
 import com.abbas.note.core.database.dao.NoteDao
 import com.abbas.note.core.database.model.FolderEntity
 import com.abbas.note.core.database.model.LabelEntity
+import com.abbas.note.core.database.model.LabelFtsEntity
 import com.abbas.note.core.database.model.NoteEntity
 import com.abbas.note.core.database.model.NoteFtsEntity
 import com.abbas.note.core.database.model.NoteLabelCrossRef
@@ -19,7 +20,8 @@ import com.abbas.note.core.database.model.NoteLabelCrossRef
         FolderEntity::class,
         LabelEntity::class,
         NoteLabelCrossRef::class,
-        NoteFtsEntity::class
+        NoteFtsEntity::class,
+        LabelFtsEntity::class
     ],
     version = 1,
     exportSchema = true

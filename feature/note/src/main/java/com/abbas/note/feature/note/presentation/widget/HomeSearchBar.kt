@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +41,7 @@ fun HomeSearchBar(
     isGridView: Boolean,
     onToggleGridClick: () -> Unit,
     onSortClick: () -> Unit,
+    onMenuClick: () -> Unit,
     searchResults: List<NoteItem>,
     onNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -58,16 +60,18 @@ fun HomeSearchBar(
                 onExpandedChange = { expanded = it },
                 placeholder = { Text(stringResource(R.string.search_your_notes)) },
                 leadingIcon = {
-                    AnimatedVisibility(
-                        visible = expanded,
-                        enter = fadeIn() + expandHorizontally(),
-                        exit = fadeOut() + shrinkHorizontally()
-                    ) {
-                        IconButton(onClick = {
-                            expanded = false
-                            query = ""
-                        }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    AnimatedContent(targetState = expanded, label = "SearchBar Leading Icons") { isExpanded ->
+                        if (isExpanded) {
+                            IconButton(onClick = {
+                                expanded = false
+                                query = ""
+                            }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                        } else {
+                            IconButton(onClick = onMenuClick) {
+                                Icon(Icons.Default.Menu, contentDescription = "Menu")
+                            }
                         }
                     }
                 },
@@ -121,6 +125,7 @@ private fun HomeSearchBarPreview() {
         isGridView = true,
         onToggleGridClick = {},
         onSortClick = {},
+        onMenuClick = {},
         searchResults = emptyList(),
         onNoteClick = {}
     )
@@ -168,6 +173,7 @@ private fun HomeSearchBarExpandedPreview() {
         isGridView = true,
         onToggleGridClick = {},
         onSortClick = {},
+        onMenuClick = {},
         searchResults = sampleNotes,
         onNoteClick = {},
         initialExpanded = true

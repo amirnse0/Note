@@ -136,7 +136,7 @@ fun NoteNavigationDrawer(
 
                     item {
                         NavigationDrawerItem(
-                            label = { Text(stringResource(R.string.drawer_archive)) },
+                            label = { Text(stringResource(R.string.archive_screen_title)) },
                             selected = currentRoute == DrawerRoute.Archive,
                             onClick = onArchiveClick,
                             icon = { Icon(Icons.Outlined.Archive, contentDescription = null) },
@@ -146,7 +146,7 @@ fun NoteNavigationDrawer(
 
                     item {
                         NavigationDrawerItem(
-                            label = { Text(stringResource(R.string.drawer_trash)) },
+                            label = { Text(stringResource(R.string.trash_screen_title)) },
                             selected = currentRoute == DrawerRoute.Trash,
                             onClick = onTrashClick,
                             icon = { Icon(Icons.Outlined.Delete, contentDescription = null) },

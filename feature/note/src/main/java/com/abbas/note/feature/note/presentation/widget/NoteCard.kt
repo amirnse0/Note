@@ -32,7 +32,8 @@ import com.abbas.note.feature.note.item.NoteItem
 fun NotesListContent(
     notes: List<NoteItem>,
     isGridView: Boolean,
-    onNoteClick: (Long) -> Unit
+    onNoteClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val configuration = LocalConfiguration.current
 
@@ -42,6 +43,7 @@ fun NotesListContent(
     if (isGridView) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(gridColumns),
+            modifier = modifier,
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalItemSpacing = 8.dp
@@ -55,6 +57,7 @@ fun NotesListContent(
         }
     } else {
         LazyColumn(
+            modifier = modifier,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

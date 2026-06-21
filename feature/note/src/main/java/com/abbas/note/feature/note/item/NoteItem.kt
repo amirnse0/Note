@@ -6,7 +6,7 @@ import com.abbas.note.core.ui.DateTimeUiText
 import com.abbas.note.feature.note.util.toSmartDateTime
 
 data class NoteItem(
-    val id: Int = 0,
+    val id: Long = 0,
     val title: String,
     val content: String,
     val createdAt: DateTimeUiText,
@@ -14,11 +14,11 @@ data class NoteItem(
     val color: Int,
     val showContent: Boolean = true,
     val status: NoteStatus = NoteStatus.NORMAL,
-    val folderId: Int = -1
+    val folderId: Long = -1
 )
 
 fun Note.asUiModel() = NoteItem(
-    id = id.toInt(),
+    id = id,
     title = title,
     content = content,
     createdAt = createdAt.toSmartDateTime(),
@@ -26,5 +26,5 @@ fun Note.asUiModel() = NoteItem(
     color = color,
     showContent = showContent,
     status = status,
-    folderId = folderId.toInt()
+    folderId = folderId
 )

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="time_few_seconds">Few seconds</string>
+    <string name="search_your_notes">Search your notes</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_date_created_asc">Date created (Ascending)</string>
+    <string name="sort_date_created_desc">Date created (Descending)</string>
+    <string name="sort_date_modified_asc">Date modified (Ascending)</string>
+    <string name="sort_date_modified_desc">Date modified (Descending)</string>
 
     <plurals name="time_minutes_ago">
         <item quantity="one">%1$d minute ago</item>

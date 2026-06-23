@@ -3,6 +3,7 @@ package com.abbas.note.core.database
 import com.abbas.note.core.database.model.FolderEntity
 import com.abbas.note.core.database.model.LabelEntity
 import com.abbas.note.core.database.model.NoteEntity
+import com.abbas.note.core.model.ROOT_FOLDER_ID
 
 val FAKE_LABEL = LabelEntity(name = "Label")
 
@@ -13,7 +14,7 @@ val FAKE_NOTE = NoteEntity(
     updatedAt = System.currentTimeMillis(),
     color = 0xFFFFFF,
     status = "NORMAL",
-    folderId = null
+    folderId = ROOT_FOLDER_ID
 )
 
 val FAKE_FOLDER = FolderEntity(name = "folder")

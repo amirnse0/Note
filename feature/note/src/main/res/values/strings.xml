@@ -1,9 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="time_few_seconds">Few seconds</string>
+    <string name="search_your_notes">Search your notes</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_date_created_asc">Date created (Ascending)</string>
+    <string name="sort_date_created_desc">Date created (Descending)</string>
+    <string name="sort_date_modified_asc">Date modified (Ascending)</string>
+    <string name="sort_date_modified_desc">Date modified (newest first)</string>
+
+    <string name="empty_trash">Empty Trash</string>
+    <string name="empty_trash_dialog_title">Empty Trash?</string>
+    <string name="empty_trash_dialog_message">All notes in Trash will be permanently deleted.</string>
+    <string name="empty_trash_dialog_confirm">Empty Trash</string>
+    <string name="empty_trash_dialog_cancel">Cancel</string>
+
+    <string name="drawer_notes">Notes</string>
+    <string name="drawer_labels">Labels</string>
+    <string name="drawer_edit">Edit</string>
+    <string name="drawer_create_new_label">Create new label</string>
+    <string name="archive_screen_title">Archive</string>
+    <string name="trash_screen_title">Trash</string>
+    <string name="drawer_settings">Settings</string>
+    <string name="drawer_about_us">About us</string>
+    <string name="app_name">Notes App</string>
+    <string name="open_drawer">Open navigation drawer</string>
+    <string name="edit_labels_title">Edit labels</string>
+    <string name="create_new_label">Create new label</string>
+    <string name="navigate_up">Navigate up</string>
+    <string name="clear_text">Clear text</string>
+    <string name="save_label">Save label</string>
+    <string name="delete_label">Delete label</string>
+    <string name="edit_label">Edit label</string>
+    <string name="search">Search</string>
+    <string name="toggle_view">Toggle grid/list view</string>
+    <string name="archive_empty_message">Your archived notes appear here</string>
+    <string name="trash_empty_message">Your trashed notes appear here</string>
 
     <plurals name="time_minutes_ago">
         <item quantity="one">%1$d minute ago</item>
         <item quantity="other">%1$d minutes ago</item>
     </plurals>
+    <string name="add_note_screen_title">Add Note</string>
+    <string name="pin_note">Pin Note</string>
+    <string name="alarm_note">Add Reminder</string>
+    <string name="title_hint">Title</string>
+    <string name="note_hint">Note</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_make_copy">Make a copy</string>
+    <string name="action_send">Send</string>
+    <string name="action_labels">Labels</string>
+    <string name="action_take_photo">Take Photo</string>
+    <string name="action_add_image">Add image</string>
+    <string name="action_drawing">Drawing</string>
+    <string name="action_recording">Recording</string>
+    <string name="action_checkboxes">Checkboxes</string>
+    <string name="action_color_palette">Color Palette</string>
+    <string name="action_text_format">Text Format</string>
+    <string name="action_more_options">More Options</string>
+    <string name="action_add_attachment">Add Attachment</string>
 </resources>

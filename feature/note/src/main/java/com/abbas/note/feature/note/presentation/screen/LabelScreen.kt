@@ -1,0 +1,152 @@
+package com.abbas.note.feature.note.presentation.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.abbas.note.feature.note.R
+import com.abbas.note.feature.note.item.NoteItem
+import com.abbas.note.feature.note.presentation.widget.NotesListContent
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LabelScreen(
+    labelName: String,
+    notes: List<NoteItem>,
+    isGridView: Boolean,
+    onMenuClick: () -> Unit,
+    onSearchClick: () -> Unit,
+    onSortClick: () -> Unit,
+    onToggleGridView: () -> Unit,
+    onNoteClick: (Long) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val emptyMessage = "No notes with this label yet" // We can add this to strings.xml later if requested
+    val emptyIcon = Icons.AutoMirrored.Outlined.Label
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(labelName) },
+                navigationIcon = {
+                    IconButton(onClick = onMenuClick) {
+                        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.open_drawer))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onSearchClick) {
+                        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
+                    }
+                    IconButton(onClick = onSortClick) {
+                        Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.sort_by))
+                    }
+                    IconButton(onClick = onToggleGridView) {
+                        Icon(
+                            imageVector = if (isGridView) Icons.Outlined.ViewAgenda else Icons.Outlined.GridView,
+                            contentDescription = stringResource(R.string.toggle_view)
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (notes.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = emptyIcon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(120.dp)
+                        .padding(bottom = 16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+                Text(
+                    text = emptyMessage,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            NotesListContent(
+                notes = notes,
+                isGridView = isGridView,
+                onNoteClick = onNoteClick,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LabelScreenPreview() {
+    MaterialTheme {
+        LabelScreen(
+            labelName = "Personal",
+            notes = emptyList(),
+            isGridView = true,
+            onMenuClick = {},
+            onSearchClick = {},
+            onSortClick = {},
+            onToggleGridView = {},
+            onNoteClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LabelScreenWithNotesPreview() {
+    val dummyNotes = listOf(
+        NoteItem(
+            id = 1,
+            title = "Project Ideas",
+            content = "1. Note App\n2. Weather App",
+            createdAt = com.abbas.note.core.ui.DateTimeUiText.DynamicString("10:00 AM"),
+            updatedAt = com.abbas.note.core.ui.DateTimeUiText.DynamicString("10:00 AM"),
+            color = 0xFFFFFFFF.toInt()
+        )
+    )
+    MaterialTheme {
+        LabelScreen(
+            labelName = "Work",
+            notes = dummyNotes,
+            isGridView = true,
+            onMenuClick = {},
+            onSearchClick = {},
+            onSortClick = {},
+            onToggleGridView = {},
+            onNoteClick = {}
+        )
+    }
+}

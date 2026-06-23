@@ -40,4 +40,22 @@
         <item quantity="one">%1$d minute ago</item>
         <item quantity="other">%1$d minutes ago</item>
     </plurals>
+    <string name="add_note_screen_title">Add Note</string>
+    <string name="pin_note">Pin Note</string>
+    <string name="alarm_note">Add Reminder</string>
+    <string name="title_hint">Title</string>
+    <string name="note_hint">Note</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_make_copy">Make a copy</string>
+    <string name="action_send">Send</string>
+    <string name="action_labels">Labels</string>
+    <string name="action_take_photo">Take Photo</string>
+    <string name="action_add_image">Add image</string>
+    <string name="action_drawing">Drawing</string>
+    <string name="action_recording">Recording</string>
+    <string name="action_checkboxes">Checkboxes</string>
+    <string name="action_color_palette">Color Palette</string>
+    <string name="action_text_format">Text Format</string>
+    <string name="action_more_options">More Options</string>
+    <string name="action_add_attachment">Add Attachment</string>
 </resources>

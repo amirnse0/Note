@@ -9,7 +9,7 @@ interface NoteRepository {
     suspend fun deleteNote(note: Note)
     suspend fun getNoteById(noteId: Int): Note?
     suspend fun insertNoteWithLabels(note: Note, labelIds: List<Int>)
-
+    fun getAllNotes(): Flow<List<Note>>
     fun getNotesInFolder(folderId: Int): Flow<List<Note>>
     fun getNotesByLabel(labelId: Int): Flow<List<Note>>
     fun searchNotes(query: String): Flow<List<Note>>

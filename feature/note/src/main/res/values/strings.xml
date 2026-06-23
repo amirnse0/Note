@@ -58,4 +58,5 @@
     <string name="action_text_format">Text Format</string>
     <string name="action_more_options">More Options</string>
     <string name="action_add_attachment">Add Attachment</string>
+    <string name="home_empty_message">Notes you add appear here</string>
 </resources>

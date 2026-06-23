@@ -78,16 +78,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.feature.note.R
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.graphics.toArgb
+import androidx.hilt.navigation.compose.hiltViewModel
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddNoteScreen(
     onBackClick: () -> Unit,
     labels: List<String>, // Passed just for preview/UI purposes for now
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onShowSnackbar: (String) -> Unit = {},
+    viewModel: AddNoteViewModel = hiltViewModel()
 ) {
-    var title by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var selectedColor by remember { mutableStateOf(Color.Transparent) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
@@ -100,17 +104,58 @@ fun AddNoteScreen(
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
+        viewModel.reset()
         focusRequester.requestFocus()
+    }
+
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    
+    var hasShownSavedMessage by remember { mutableStateOf(false) }
+
+    val handleSaveAndExit = {
+        if (!hasShownSavedMessage) {
+            val saved = viewModel.saveNote()
+            if (saved) {
+                onShowSnackbar("Note saved")
+                hasShownSavedMessage = true
+            } else {
+                android.widget.Toast.makeText(context, "Empty note can not be saved", android.widget.Toast.LENGTH_SHORT).show()
+                hasShownSavedMessage = true
+            }
+        }
+    }
+
+    androidx.activity.compose.BackHandler {
+        handleSaveAndExit()
+        onBackClick()
+    }
+
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                handleSaveAndExit()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            handleSaveAndExit()
+        }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = if (selectedColor == Color.Transparent) MaterialTheme.colorScheme.background else selectedColor,
+        containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.background else Color(uiState.color),
         topBar = {
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(onClick = {
+                        handleSaveAndExit()
+                        onBackClick()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -132,7 +177,7 @@ fun AddNoteScreen(
         },
         bottomBar = {
             BottomAppBar(
-                containerColor = if (selectedColor == Color.Transparent) MaterialTheme.colorScheme.surface else selectedColor,
+                containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.surface else Color(uiState.color),
                 contentPadding = WindowInsets.ime.asPaddingValues() // Adjust for keyboard
             ) {
                 if (showFontTape) {
@@ -203,8 +248,8 @@ fun AddNoteScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             TextField(
-                value = title,
-                onValueChange = { title = it },
+                value = uiState.title,
+                onValueChange = { viewModel.updateTitle(it) },
                 placeholder = { 
                     Text(
                         stringResource(R.string.title_hint),
@@ -224,8 +269,8 @@ fun AddNoteScreen(
             )
 
             TextField(
-                value = note,
-                onValueChange = { note = it },
+                value = uiState.content,
+                onValueChange = { viewModel.updateContent(it) },
                 placeholder = { 
                     Text(
                         stringResource(R.string.note_hint),
@@ -366,7 +411,7 @@ fun AddNoteScreen(
                                 .clip(CircleShape)
                                 .background(if (color == Color.Transparent) MaterialTheme.colorScheme.surfaceVariant else color)
                                 .clickable {
-                                    selectedColor = color
+                                    viewModel.updateColor(color.toArgb())
                                     showColorSheet = false
                                 }
                         )

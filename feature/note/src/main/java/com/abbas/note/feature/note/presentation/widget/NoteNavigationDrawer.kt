@@ -9,12 +9,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Label
+import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -40,6 +39,7 @@ sealed interface DrawerRoute {
     data class Label(val name: String) : DrawerRoute
     data object Archive : DrawerRoute
     data object Trash : DrawerRoute
+    data class EditLabels(val startInCreateMode: Boolean) : DrawerRoute
     data object Settings : DrawerRoute
     data object AboutUs : DrawerRoute
 }
@@ -115,7 +115,7 @@ fun NoteNavigationDrawer(
                             label = { Text(label) },
                             selected = currentRoute == DrawerRoute.Label(label),
                             onClick = { onLabelClick(label) },
-                            icon = { Icon(Icons.Outlined.Label, contentDescription = null) },
+                            icon = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
                             modifier = Modifier.padding(horizontal = 12.dp)
                         )
                     }

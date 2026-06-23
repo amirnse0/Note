@@ -24,6 +24,13 @@
     <string name="drawer_about_us">About us</string>
     <string name="app_name">Notes App</string>
     <string name="open_drawer">Open navigation drawer</string>
+    <string name="edit_labels_title">Edit labels</string>
+    <string name="create_new_label">Create new label</string>
+    <string name="navigate_up">Navigate up</string>
+    <string name="clear_text">Clear text</string>
+    <string name="save_label">Save label</string>
+    <string name="delete_label">Delete label</string>
+    <string name="edit_label">Edit label</string>
     <string name="search">Search</string>
     <string name="toggle_view">Toggle grid/list view</string>
     <string name="archive_empty_message">Your archived notes appear here</string>

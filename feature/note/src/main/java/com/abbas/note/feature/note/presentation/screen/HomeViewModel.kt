@@ -8,6 +8,7 @@ import com.abbas.note.core.domain.usecase.AddLabelUseCase
 import com.abbas.note.core.domain.usecase.UpdateLabelUseCase
 import com.abbas.note.core.domain.usecase.DeleteLabelUseCase
 import com.abbas.note.core.domain.usecase.GetAllNoteLabelCrossRefsUseCase
+import com.abbas.note.core.domain.usecase.DeleteNoteUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +25,8 @@ class HomeViewModel @Inject constructor(
     private val addLabelUseCase: AddLabelUseCase,
     private val updateLabelUseCase: UpdateLabelUseCase,
     private val deleteLabelUseCase: DeleteLabelUseCase,
-    getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase
+    getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase,
+    private val deleteNoteUseCase: DeleteNoteUseCase
 ) : ViewModel() {
 
     val notes: StateFlow<List<Note>> = getAllNotesUseCase()
@@ -63,6 +65,12 @@ class HomeViewModel @Inject constructor(
     fun deleteLabel(label: Label) {
         viewModelScope.launch {
             deleteLabelUseCase(label)
+        }
+    }
+
+    fun deleteNote(note: Note) {
+        viewModelScope.launch {
+            deleteNoteUseCase(note)
         }
     }
 }

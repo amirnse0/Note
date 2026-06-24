@@ -8,6 +8,7 @@ import com.abbas.note.core.domain.usecase.GetAllLabelsUseCase
 import com.abbas.note.core.domain.usecase.GetSingleNoteUseCase
 import com.abbas.note.core.domain.usecase.UpdateNoteUseCase
 import com.abbas.note.core.domain.usecase.GetAllNoteLabelCrossRefsUseCase
+import com.abbas.note.core.domain.usecase.DeleteNoteUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import com.abbas.note.core.common.di.ApplicationScope
 import javax.inject.Inject
 
 data class AddNoteUiState(
@@ -42,7 +45,9 @@ class AddNoteViewModel @Inject constructor(
     private val getAllLabelsUseCase: GetAllLabelsUseCase,
     private val getSingleNoteUseCase: GetSingleNoteUseCase,
     private val updateNoteUseCase: UpdateNoteUseCase,
-    private val getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase
+    private val getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase,
+    private val deleteNoteUseCase: DeleteNoteUseCase,
+    @ApplicationScope private val externalScope: CoroutineScope
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddNoteUiState())
@@ -58,6 +63,7 @@ class AddNoteViewModel @Inject constructor(
     private var isSaved = false
     private var editingNoteId: Long? = null
     private var editingNoteCreatedAt: Long = 0
+    private var editingNoteStatus: NoteStatus = NoteStatus.NORMAL
     private var initialNoteState: AddNoteUiState? = null
 
     fun initialize(noteId: Long?) {
@@ -67,6 +73,7 @@ class AddNoteViewModel @Inject constructor(
             try {
                 val note = getSingleNoteUseCase(noteId.toInt())
                 editingNoteCreatedAt = note.createdAt
+                editingNoteStatus = note.status
                 val loadedState = AddNoteUiState(
                     title = note.title,
                     content = note.content,
@@ -136,11 +143,12 @@ class AddNoteViewModel @Inject constructor(
         isSaved = false
         editingNoteId = null
         editingNoteCreatedAt = 0
+        editingNoteStatus = NoteStatus.NORMAL
         initialNoteState = null
     }
 
     fun saveNote(): SaveResult {
-        if (isSaved) return SaveResult.SAVED
+        if (isSaved) return SaveResult.UNCHANGED
         val currentState = _uiState.value
         
         // Check if the note is being edited and hasn't changed
@@ -151,7 +159,7 @@ class AddNoteViewModel @Inject constructor(
 
         // Only save if there's actually some content or title
         if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
-            viewModelScope.launch {
+            externalScope.launch {
                 try {
                     if (editingNoteId != null) {
                         val note = Note(
@@ -161,7 +169,7 @@ class AddNoteViewModel @Inject constructor(
                             createdAt = editingNoteCreatedAt,
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
-                            status = NoteStatus.NORMAL
+                            status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
                     } else {
@@ -184,5 +192,23 @@ class AddNoteViewModel @Inject constructor(
             return SaveResult.SAVED
         }
         return SaveResult.EMPTY
+    }
+
+    fun deleteNote(): Boolean {
+        val noteId = editingNoteId
+        if (noteId == null) {
+            isSaved = true
+            return false
+        }
+        externalScope.launch {
+            try {
+                val note = getSingleNoteUseCase(noteId.toInt())
+                deleteNoteUseCase(note)
+            } catch (e: Exception) {
+                // Handle error
+            }
+        }
+        isSaved = true
+        return true
     }
 }

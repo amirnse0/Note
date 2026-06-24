@@ -338,7 +338,17 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_delete)) },
                     leadingContent = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false
+                        hasShownSavedMessage = true
+                        val deleted = viewModel.deleteNote()
+                        if (deleted) {
+                            onShowSnackbar("Note moved to trash")
+                        } else {
+                            onShowSnackbar("Note discarded")
+                        }
+                        onBackClick()
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_make_copy)) },

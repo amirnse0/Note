@@ -5,9 +5,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToLog
 import dagger.hilt.android.testing.HiltAndroidRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -154,5 +158,160 @@ class AddNoteE2ETest {
 
         // 6. Verify that the "Note saved" snackbar does NOT appear
         composeTestRule.onNodeWithText("Note saved").assertDoesNotExist()
+    }
+
+    @Test
+    fun deleteNote_movesToTrash() {
+        val noteTitle = "Trash Test Note"
+        val noteContent = "This note should be deleted."
+
+        // 1. Create a new note
+        composeTestRule.onNodeWithContentDescription("Add Note").performClick()
+        composeTestRule.onNodeWithText("Title").performTextInput(noteTitle)
+        composeTestRule.onNodeWithText("Note").performTextInput(noteContent)
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
+
+        // 2. Verify note is shown on home list
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
+
+        // Wait for the first "Note saved" snackbar to disappear
+        composeTestRule.waitUntil(5000) {
+            composeTestRule.onAllNodes(hasText("Note saved")).fetchSemanticsNodes().isEmpty()
+        }
+
+        // 3. Click the note to edit it
+        composeTestRule.onNodeWithText(noteTitle).performClick()
+
+        // 4. Wait for it to open and click "More Options" button in bottom app bar
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().size == 1
+        }
+        composeTestRule.onNodeWithContentDescription("More Options").performClick()
+
+        // 5. Click the "Delete" menu item inside the bottom sheet
+        composeTestRule.onNodeWithText("Delete").performClick()
+
+        // 6. Verify the snackbar "Note moved to trash" is displayed
+        try {
+            composeTestRule.waitUntil(3000) {
+                composeTestRule.onAllNodes(hasText("Note moved to trash")).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: Throwable) {
+            composeTestRule.onRoot().printToLog("AddNoteE2ETest")
+            throw e
+        }
+        composeTestRule.onNodeWithText("Note moved to trash").assertIsDisplayed()
+
+        // 7. Verify the note is no longer displayed on the Home list
+        composeTestRule.onNodeWithText(noteTitle).assertDoesNotExist()
+
+        // 8. Open the navigation drawer and navigate to the Trash screen
+        composeTestRule.onNodeWithContentDescription("Menu").performClick()
+        composeTestRule.onNodeWithText("Trash").performClick()
+
+        // 9. Verify the note is shown on the Trash screen
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
+    }
+
+    @Test
+    fun deleteNewNote_discardsNote() {
+        val noteTitle = "Discarded Test Note"
+
+        // 1. Click FAB to add note
+        composeTestRule.onNodeWithContentDescription("Add Note").performClick()
+
+        // 2. Type title
+        composeTestRule.onNodeWithText("Title").performTextInput(noteTitle)
+
+        // 3. Open "More Options" bottom sheet
+        composeTestRule.onNodeWithContentDescription("More Options").performClick()
+
+        // 4. Click "Delete"
+        composeTestRule.onNodeWithText("Delete").performClick()
+
+        // 5. Verify that "Note discarded" snackbar is shown
+        try {
+            composeTestRule.waitUntil(3000) {
+                composeTestRule.onAllNodes(hasText("Note discarded")).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: Throwable) {
+            composeTestRule.onRoot().printToLog("AddNoteE2ETest")
+            throw e
+        }
+        composeTestRule.onNodeWithText("Note discarded").assertIsDisplayed()
+
+        // 6. Verify that it is not in the home list
+        composeTestRule.onNodeWithText(noteTitle).assertDoesNotExist()
+
+        // 7. Verify database contains no notes
+        val notesCount = runBlocking {
+            database.noteDao.getAllNotes().first().size
+        }
+        assertEquals(0, notesCount)
+    }
+
+    @Test
+    fun longClickNote_showsDeleteDialog_deletesNote() {
+        val noteTitle = "Long Click Delete Note"
+        val noteContent = "Long click on me to delete."
+
+        // 1. Create a new note
+        composeTestRule.onNodeWithContentDescription("Add Note").performClick()
+        composeTestRule.onNodeWithText("Title").performTextInput(noteTitle)
+        composeTestRule.onNodeWithText("Note").performTextInput(noteContent)
+        composeTestRule.onNodeWithContentDescription("Back").performClick()
+
+        // 2. Verify note is shown on home list
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
+
+        // Wait for the first "Note saved" snackbar to disappear
+        composeTestRule.waitUntil(5000) {
+            composeTestRule.onAllNodes(hasText("Note saved")).fetchSemanticsNodes().isEmpty()
+        }
+
+        // 3. Long click the note card on the home screen
+        composeTestRule.onNodeWithText(noteTitle).performTouchInput {
+            longClick()
+        }
+
+        // 4. Verify that the "Delete Note" confirmation dialog is displayed
+        composeTestRule.onNodeWithText("Delete Note").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Are you sure you want to delete this note?").assertIsDisplayed()
+
+        // 5. Click the "Delete" button inside the dialog
+        composeTestRule.onNodeWithText("Delete").performClick()
+
+        // 6. Verify the snackbar "Note moved to trash" is displayed
+        try {
+            composeTestRule.waitUntil(3000) {
+                composeTestRule.onAllNodes(hasText("Note moved to trash")).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: Throwable) {
+            composeTestRule.onRoot().printToLog("AddNoteE2ETest")
+            throw e
+        }
+        composeTestRule.onNodeWithText("Note moved to trash").assertIsDisplayed()
+
+        // 7. Verify the note is no longer displayed on the Home list
+        composeTestRule.onNodeWithText(noteTitle).assertDoesNotExist()
+
+        // 8. Open the navigation drawer and navigate to the Trash screen
+        composeTestRule.onNodeWithContentDescription("Menu").performClick()
+        composeTestRule.onNodeWithText("Trash").performClick()
+
+        // 9. Verify the note is shown on the Trash screen
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
     }
 }

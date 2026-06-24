@@ -11,9 +11,6 @@ class GetAllNotesUseCase @Inject constructor(
     private val noteRepository: NoteRepository
 ) {
     operator fun invoke(): Flow<List<Note>> {
-        return noteRepository.getAllNotes().map { notes ->
-            // Only return NORMAL notes for the main screen, excluding TRASH and ARCHIVE
-            notes.filter { it.status == NoteStatus.NORMAL }
-        }
+        return noteRepository.getAllNotes()
     }
 }

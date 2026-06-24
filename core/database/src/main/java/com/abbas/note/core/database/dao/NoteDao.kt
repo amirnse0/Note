@@ -63,4 +63,7 @@ interface NoteDao {
         WHERE note_fts MATCH :searchQuery
     """)
     fun searchNotes(searchQuery: String): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM note_label_cross_ref")
+    fun getAllNoteLabelCrossRefs(): Flow<List<NoteLabelCrossRef>>
 }

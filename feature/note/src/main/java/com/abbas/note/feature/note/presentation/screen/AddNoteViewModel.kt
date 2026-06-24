@@ -3,12 +3,17 @@ package com.abbas.note.feature.note.presentation.screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abbas.note.core.domain.usecase.AddNoteUseCase
+import com.abbas.note.core.domain.usecase.AddLabelUseCase
+import com.abbas.note.core.domain.usecase.GetAllLabelsUseCase
 import com.abbas.note.core.model.Note
+import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -16,16 +21,26 @@ import javax.inject.Inject
 data class AddNoteUiState(
     val title: String = "",
     val content: String = "",
-    val color: Int = 0xFFFFFFFF.toInt()
+    val color: Int = 0xFFFFFFFF.toInt(),
+    val selectedLabels: List<Label> = emptyList()
 )
 
 @HiltViewModel
 class AddNoteViewModel @Inject constructor(
-    private val addNoteUseCase: AddNoteUseCase
+    private val addNoteUseCase: AddNoteUseCase,
+    private val addLabelUseCase: AddLabelUseCase,
+    getAllLabelsUseCase: GetAllLabelsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddNoteUiState())
     val uiState: StateFlow<AddNoteUiState> = _uiState.asStateFlow()
+
+    val allLabels: StateFlow<List<Label>> = getAllLabelsUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     private var isSaved = false
 
@@ -39,6 +54,28 @@ class AddNoteViewModel @Inject constructor(
 
     fun updateColor(color: Int) {
         _uiState.update { it.copy(color = color) }
+    }
+
+    fun selectLabel(label: Label) {
+        _uiState.update { state ->
+            val updated = if (state.selectedLabels.contains(label)) {
+                state.selectedLabels - label
+            } else {
+                state.selectedLabels + label
+            }
+            state.copy(selectedLabels = updated)
+        }
+    }
+
+    fun createAndSelectLabel(name: String) {
+        viewModelScope.launch {
+            val label = Label(name = name)
+            val newId = addLabelUseCase(label)
+            val newLabel = Label(id = newId, name = name)
+            _uiState.update { state ->
+                state.copy(selectedLabels = state.selectedLabels + newLabel)
+            }
+        }
     }
 
     fun reset() {
@@ -62,7 +99,7 @@ class AddNoteViewModel @Inject constructor(
                         color = currentState.color,
                         status = NoteStatus.NORMAL
                     )
-                    addNoteUseCase(note)
+                    addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
                 } catch (e: Exception) {
                     // Handle validation exception if necessary
                 }

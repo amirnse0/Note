@@ -13,4 +13,5 @@ interface NoteRepository {
     fun getNotesInFolder(folderId: Int): Flow<List<Note>>
     fun getNotesByLabel(labelId: Int): Flow<List<Note>>
     fun searchNotes(query: String): Flow<List<Note>>
+    fun getAllNoteLabelCrossRefs(): Flow<List<Pair<Long, Long>>>
 }

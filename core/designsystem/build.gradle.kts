@@ -32,4 +32,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.runtime)
+
+    testImplementation(libs.junit)
 }

@@ -57,4 +57,10 @@ class DefaultNoteRepository @Inject constructor(
             noteEntities.map { it.asExternalModel() }
         }
     }
+
+    override fun getAllNoteLabelCrossRefs(): Flow<List<Pair<Long, Long>>> {
+        return noteDao.getAllNoteLabelCrossRefs().map { list ->
+            list.map { it.noteId to it.labelId }
+        }
+    }
 }

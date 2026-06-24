@@ -48,6 +48,11 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Checkbox
+import com.abbas.note.core.model.Label
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -86,17 +91,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun AddNoteScreen(
     onBackClick: () -> Unit,
-    labels: List<String>, // Passed just for preview/UI purposes for now
     modifier: Modifier = Modifier,
     onShowSnackbar: (String) -> Unit = {},
     viewModel: AddNoteViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val allLabels by viewModel.allLabels.collectAsStateWithLifecycle()
 
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
+    var showLabelsSheet by remember { mutableStateOf(false) }
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
@@ -287,16 +293,23 @@ fun AddNoteScreen(
                 )
             )
             
-            if (labels.isNotEmpty()) {
+            if (uiState.selectedLabels.isNotEmpty()) {
                 FlowRow(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    labels.forEach { label ->
+                    uiState.selectedLabels.forEach { label ->
                         InputChip(
-                            selected = false,
-                            onClick = { /* Remove or action */ },
-                            label = { Text(label) }
+                            selected = true,
+                            onClick = { viewModel.selectLabel(label) },
+                            label = { Text(label.name) },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove label",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         )
                     }
                 }
@@ -331,7 +344,10 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false
+                        showLabelsSheet = true
+                    }
                 )
             }
         }
@@ -420,6 +436,103 @@ fun AddNoteScreen(
             }
         }
     }
+
+    if (showLabelsSheet) {
+        var searchQuery by remember { mutableStateOf("") }
+        val filteredLabels = remember(allLabels, searchQuery) {
+            if (searchQuery.isBlank()) allLabels
+            else allLabels.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        }
+        val exactMatchExists = remember(allLabels, searchQuery) {
+            allLabels.any { it.name.equals(searchQuery, ignoreCase = true) }
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { showLabelsSheet = false },
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = "Label note",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                // Search/Create Text Field
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Enter label name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Create new label button if query is not blank and does not exist exactly
+                if (searchQuery.isNotBlank() && !exactMatchExists) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                viewModel.createAndSelectLabel(searchQuery)
+                                searchQuery = ""
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Create \"$searchQuery\"",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp) // Limit height so it doesn't expand too much
+                ) {
+                    items(filteredLabels, key = { it.id }) { label ->
+                        val isSelected = uiState.selectedLabels.contains(label)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.selectLabel(label) }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { viewModel.selectLabel(label) }
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = label.name,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)
@@ -427,8 +540,7 @@ fun AddNoteScreen(
 fun AddNoteScreenPreview() {
     MaterialTheme {
         AddNoteScreen(
-            onBackClick = {},
-            labels = listOf("Work", "Ideas")
+            onBackClick = {}
         )
     }
 }

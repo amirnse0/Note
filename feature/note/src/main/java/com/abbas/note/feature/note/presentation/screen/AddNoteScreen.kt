@@ -93,6 +93,7 @@ fun AddNoteScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     onShowSnackbar: (String) -> Unit = {},
+    noteId: Long? = null,
     viewModel: AddNoteViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -109,8 +110,11 @@ fun AddNoteScreen(
 
     val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(noteId) {
         viewModel.reset()
+        if (noteId != null) {
+            viewModel.initialize(noteId)
+        }
         focusRequester.requestFocus()
     }
 
@@ -121,13 +125,18 @@ fun AddNoteScreen(
 
     val handleSaveAndExit = {
         if (!hasShownSavedMessage) {
-            val saved = viewModel.saveNote()
-            if (saved) {
-                onShowSnackbar("Note saved")
-                hasShownSavedMessage = true
-            } else {
-                android.widget.Toast.makeText(context, "Empty note can not be saved", android.widget.Toast.LENGTH_SHORT).show()
-                hasShownSavedMessage = true
+            when (viewModel.saveNote()) {
+                SaveResult.SAVED -> {
+                    onShowSnackbar("Note saved")
+                    hasShownSavedMessage = true
+                }
+                SaveResult.UNCHANGED -> {
+                    hasShownSavedMessage = true
+                }
+                SaveResult.EMPTY -> {
+                    android.widget.Toast.makeText(context, "Empty note can not be saved", android.widget.Toast.LENGTH_SHORT).show()
+                    hasShownSavedMessage = true
+                }
             }
         }
     }

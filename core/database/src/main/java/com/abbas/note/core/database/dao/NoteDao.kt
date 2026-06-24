@@ -57,6 +57,16 @@ interface NoteDao {
         return noteId
     }
 
+    @Query("DELETE FROM note_label_cross_ref WHERE note_id = :noteId")
+    suspend fun deleteNoteLabelCrossRefs(noteId: Long)
+
+    @Transaction
+    suspend fun updateNoteWithLabels(note: NoteEntity, labelIds: List<Long>) {
+        updateNote(note)
+        deleteNoteLabelCrossRefs(note.id)
+        addLabelsToNote(note.id, labelIds)
+    }
+
     @Query("""
         SELECT note.* FROM note 
         JOIN note_fts ON note.id = note_fts.rowid 

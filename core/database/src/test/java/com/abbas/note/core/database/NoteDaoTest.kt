@@ -170,4 +170,32 @@ internal class NoteDaoTest : DatabaseTest() {
         assertEquals("Only one note should match the search query", 1, searchResults.size)
         assertEquals("The matching note should be the grocery list", targetNote.title, searchResults.first().title)
     }
+
+    @Test
+    fun `update note with labels updates details and cross references`() = runTest {
+        val label1 = LabelEntity(name = "label1")
+        val label2 = LabelEntity(name = "label2")
+        val label3 = LabelEntity(name = "label3")
+        val labelId1 = labelDao.insertLabel(label1)
+        val labelId2 = labelDao.insertLabel(label2)
+        val labelId3 = labelDao.insertLabel(label3)
+
+        val noteId = noteDao.insertNoteWithLabels(FAKE_NOTE, listOf(labelId1, labelId2))
+
+        val updatedNote = FAKE_NOTE.copy(id = noteId, title = "Updated Title", content = "Updated Content")
+        noteDao.updateNoteWithLabels(updatedNote, listOf(labelId2, labelId3))
+
+        val retrievedNote = noteDao.getNoteById(noteId)
+        assertNotNull(retrievedNote)
+        assertEquals("Updated Title", retrievedNote?.title)
+        assertEquals("Updated Content", retrievedNote?.content)
+
+        val label1Notes = noteDao.getNotesByLabel(labelId1).first()
+        val label2Notes = noteDao.getNotesByLabel(labelId2).first()
+        val label3Notes = noteDao.getNotesByLabel(labelId3).first()
+
+        assertFalse("Note should be removed from label1", label1Notes.any { it.id == noteId })
+        assertTrue("Note should be associated with label2", label2Notes.any { it.id == noteId })
+        assertTrue("Note should be associated with label3", label3Notes.any { it.id == noteId })
+    }
 }

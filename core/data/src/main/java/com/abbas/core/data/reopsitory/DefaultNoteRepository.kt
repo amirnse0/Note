@@ -34,6 +34,13 @@ class DefaultNoteRepository @Inject constructor(
         noteDao.insertNoteWithLabels(note.asEntityModel(), labelIds.map { it.toLong() })
     }
 
+    override suspend fun updateNoteWithLabels(
+        note: Note,
+        labelIds: List<Int>
+    ) {
+        noteDao.updateNoteWithLabels(note.asEntityModel(), labelIds.map { it.toLong() })
+    }
+
     override fun getAllNotes(): Flow<List<Note>> {
         return noteDao.getAllNotes().map { noteEntities ->
             noteEntities.map { it.asExternalModel() }

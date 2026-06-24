@@ -7,7 +7,7 @@ import javax.inject.Inject
 class UpdateNoteUseCase @Inject constructor(
     private val noteRepository: NoteRepository
 ) {
-    suspend operator fun invoke(note: Note) {
-        noteRepository.updateNote(note)
+    suspend operator fun invoke(note: Note, labelIds: List<Int> = emptyList()) {
+        noteRepository.updateNoteWithLabels(note, labelIds)
     }
 }

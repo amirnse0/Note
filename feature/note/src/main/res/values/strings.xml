@@ -59,4 +59,6 @@
     <string name="action_more_options">More Options</string>
     <string name="action_add_attachment">Add Attachment</string>
     <string name="home_empty_message">Notes you add appear here</string>
+    <string name="archive_note">Archive</string>
+    <string name="unarchive_note">Unarchive</string>
 </resources>

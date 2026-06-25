@@ -53,6 +53,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import com.abbas.note.core.model.Label
+import com.abbas.note.core.model.NoteStatus
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -181,8 +183,34 @@ fun AddNoteScreen(
                     IconButton(onClick = { /* Alarm */ }) {
                         Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
                     }
-                    IconButton(onClick = { /* Archive */ }) {
-                        Icon(Icons.Outlined.Archive, contentDescription = stringResource(R.string.archive_screen_title))
+                    if (uiState.status == NoteStatus.ARCHIVED) {
+                        IconButton(onClick = {
+                            hasShownSavedMessage = true
+                            viewModel.unarchiveNote()
+                            onShowSnackbar("Note unarchived")
+                            onBackClick()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Unarchive,
+                                contentDescription = stringResource(R.string.unarchive_note)
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = {
+                            hasShownSavedMessage = true
+                            val archived = viewModel.archiveNote()
+                            if (archived) {
+                                onShowSnackbar("Note archived")
+                            } else {
+                                onShowSnackbar("Note discarded")
+                            }
+                            onBackClick()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Archive,
+                                contentDescription = stringResource(R.string.archive_note)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -481,6 +509,28 @@ fun AddNoteScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            viewModel.createAndSelectLabel("New Label")
+                        }
+                        .padding(vertical = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Add New Label",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
 
                 // Search/Create Text Field
                 TextField(

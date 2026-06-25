@@ -314,4 +314,44 @@ class AddNoteE2ETest {
         }
         composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
     }
+
+    @Test
+    fun archiveNote_movesToArchive() {
+        val noteTitle = "E2E Archive Test Note"
+        val noteContent = "This is a note that will be archived."
+
+        // 1. Create a new note
+        composeTestRule.onNodeWithContentDescription("Add Note").performClick()
+        composeTestRule.onNodeWithText("Title").performTextInput(noteTitle)
+        composeTestRule.onNodeWithText("Note").performTextInput(noteContent)
+
+        // 2. Click the Archive icon button in the TopAppBar
+        composeTestRule.onNodeWithContentDescription("Archive").performClick()
+
+        // 3. Verify that the snackbar "Note archived" is shown
+        try {
+            composeTestRule.waitUntil(3000) {
+                composeTestRule.onAllNodes(hasText("Note archived")).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: Throwable) {
+            composeTestRule.onRoot().printToLog("AddNoteE2ETest")
+            throw e
+        }
+        composeTestRule.onNodeWithText("Note archived").assertIsDisplayed()
+
+        // 4. Verify that the note is no longer displayed in the Home list
+        composeTestRule.onNodeWithText(noteTitle).assertDoesNotExist()
+
+        // 5. Open navigation drawer and select "Archive"
+        composeTestRule.onNodeWithContentDescription("Menu").performClick()
+        composeTestRule.onNodeWithText("Archive").performClick()
+
+        // 6. Verify that the note is displayed in the Archive list
+        composeTestRule.waitUntil(3000) {
+            composeTestRule.onAllNodes(hasText(noteTitle)).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(noteTitle).assertIsDisplayed()
+    }
+
+
 }

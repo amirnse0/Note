@@ -9,6 +9,8 @@ import com.abbas.note.core.domain.usecase.GetSingleNoteUseCase
 import com.abbas.note.core.domain.usecase.UpdateNoteUseCase
 import com.abbas.note.core.domain.usecase.GetAllNoteLabelCrossRefsUseCase
 import com.abbas.note.core.domain.usecase.DeleteNoteUseCase
+import com.abbas.note.core.domain.usecase.ArchiveNoteUseCase
+import com.abbas.note.core.domain.usecase.UnarchiveNoteUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
@@ -29,7 +31,8 @@ data class AddNoteUiState(
     val title: String = "",
     val content: String = "",
     val color: Int = 0xFFFFFFFF.toInt(),
-    val selectedLabels: List<Label> = emptyList()
+    val selectedLabels: List<Label> = emptyList(),
+    val status: NoteStatus = NoteStatus.NORMAL
 )
 
 enum class SaveResult {
@@ -47,6 +50,8 @@ class AddNoteViewModel @Inject constructor(
     private val updateNoteUseCase: UpdateNoteUseCase,
     private val getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
+    private val archiveNoteUseCase: ArchiveNoteUseCase,
+    private val unarchiveNoteUseCase: UnarchiveNoteUseCase,
     @ApplicationScope private val externalScope: CoroutineScope
 ) : ViewModel() {
 
@@ -77,26 +82,29 @@ class AddNoteViewModel @Inject constructor(
                 val loadedState = AddNoteUiState(
                     title = note.title,
                     content = note.content,
-                    color = note.color
+                    color = note.color,
+                    status = note.status
                 )
-                _uiState.update { it.copy(
-                    title = note.title,
-                    content = note.content,
-                    color = note.color
-                )}
+                _uiState.update {
+                    it.copy(
+                        title = note.title,
+                        content = note.content,
+                        color = note.color,
+                        status = note.status
+                    )
+                }
 
-                getAllNoteLabelCrossRefsUseCase().first().let { refs ->
-                    val ourLabelIds = refs.filter { it.first == noteId }.map { it.second }.toSet()
-                    if (ourLabelIds.isEmpty()) {
-                        _uiState.update { it.copy(selectedLabels = emptyList()) }
-                        initialNoteState = loadedState.copy(selectedLabels = emptyList())
-                    } else {
-                        getAllLabelsUseCase().first().let { labels ->
-                            val selected = labels.filter { it.id in ourLabelIds }
-                            _uiState.update { it.copy(selectedLabels = selected) }
-                            initialNoteState = loadedState.copy(selectedLabels = selected)
-                        }
-                    }
+                // Load selected labels
+                val refs = getAllNoteLabelCrossRefsUseCase().first()
+                val ourLabelIds = refs.filter { it.first == noteId }.map { it.second }.toSet()
+                if (ourLabelIds.isEmpty()) {
+                    _uiState.update { it.copy(selectedLabels = emptyList()) }
+                    initialNoteState = loadedState.copy(selectedLabels = emptyList())
+                } else {
+                    val labels = getAllLabelsUseCase().first()
+                    val selected = labels.filter { it.id in ourLabelIds }
+                    _uiState.update { it.copy(selectedLabels = selected) }
+                    initialNoteState = loadedState.copy(selectedLabels = selected)
                 }
             } catch (e: Exception) {
                 // Note not found or other load error
@@ -208,6 +216,68 @@ class AddNoteViewModel @Inject constructor(
                 // Handle error
             }
         }
+        isSaved = true
+        return true
+    }
+
+    fun archiveNote(): Boolean {
+        val currentState = _uiState.value
+        val noteId = editingNoteId
+        if (noteId == null) {
+            if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
+                externalScope.launch {
+                    try {
+                        val note = Note(
+                            id = 0,
+                            title = currentState.title,
+                            content = currentState.content,
+                            createdAt = System.currentTimeMillis(),
+                            updatedAt = System.currentTimeMillis(),
+                            color = currentState.color,
+                            status = NoteStatus.ARCHIVED
+                        )
+                        addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+                    } catch (e: Exception) {
+                        // Handle error
+                    }
+                }
+                // Update UI state for new archived note
+                _uiState.update { it.copy(status = NoteStatus.ARCHIVED) }
+                isSaved = true
+                return true
+            }
+            isSaved = true
+            return false
+        } else {
+            externalScope.launch {
+                try {
+                    val note = getSingleNoteUseCase(noteId.toInt())
+                    archiveNoteUseCase(note)
+                } catch (e: Exception) {
+                    // Handle error
+                }
+            }
+            // Update UI state and editing status for existing note
+            editingNoteStatus = NoteStatus.ARCHIVED
+            _uiState.update { it.copy(status = NoteStatus.ARCHIVED) }
+            isSaved = true
+            return true
+        }
+    }
+
+    fun unarchiveNote(): Boolean {
+        val noteId = editingNoteId ?: return false
+        externalScope.launch {
+            try {
+                val note = getSingleNoteUseCase(noteId.toInt())
+                unarchiveNoteUseCase(note)
+            } catch (e: Exception) {
+                // Handle error
+            }
+        }
+        // Update UI state and editing status for unarchived note
+        editingNoteStatus = NoteStatus.NORMAL
+        _uiState.update { it.copy(status = NoteStatus.NORMAL) }
         isSaved = true
         return true
     }

@@ -96,6 +96,7 @@ fun AddNoteScreen(
     modifier: Modifier = Modifier,
     onShowSnackbar: (String) -> Unit = {},
     noteId: Long? = null,
+    defaultLabelName: String? = null,
     viewModel: AddNoteViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -116,49 +117,41 @@ fun AddNoteScreen(
         viewModel.reset()
         if (noteId != null) {
             viewModel.initialize(noteId)
+        } else if (defaultLabelName != null) {
+            viewModel.preSelectLabelByName(defaultLabelName)
         }
         focusRequester.requestFocus()
     }
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    
-    var hasShownSavedMessage by remember { mutableStateOf(false) }
 
     val handleSaveAndExit = {
-        if (!hasShownSavedMessage) {
-            when (viewModel.saveNote()) {
-                SaveResult.SAVED -> {
-                    onShowSnackbar("Note saved")
-                    hasShownSavedMessage = true
-                }
-                SaveResult.UNCHANGED -> {
-                    hasShownSavedMessage = true
-                }
-                SaveResult.EMPTY -> {
-                    android.widget.Toast.makeText(context, "Empty note can not be saved", android.widget.Toast.LENGTH_SHORT).show()
-                    hasShownSavedMessage = true
-                }
-            }
+        when (viewModel.saveNote()) {
+            SaveResult.SAVED -> onShowSnackbar("Note saved")
+            SaveResult.UNCHANGED -> { /* nothing */ }
+            SaveResult.EMPTY -> { /* silently discard empty note */ }
         }
     }
 
+    // Keep DisposableEffect always referencing the latest lambda (avoids stale closure)
+    val currentHandleSaveAndExit by androidx.compose.runtime.rememberUpdatedState(handleSaveAndExit)
+
     androidx.activity.compose.BackHandler {
-        handleSaveAndExit()
+        currentHandleSaveAndExit()
         onBackClick()
     }
 
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
-                handleSaveAndExit()
+                currentHandleSaveAndExit()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        
+
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            handleSaveAndExit()
+            currentHandleSaveAndExit()
         }
     }
 
@@ -185,7 +178,6 @@ fun AddNoteScreen(
                     }
                     if (uiState.status == NoteStatus.ARCHIVED) {
                         IconButton(onClick = {
-                            hasShownSavedMessage = true
                             viewModel.unarchiveNote()
                             onShowSnackbar("Note unarchived")
                             onBackClick()
@@ -197,7 +189,6 @@ fun AddNoteScreen(
                         }
                     } else {
                         IconButton(onClick = {
-                            hasShownSavedMessage = true
                             val archived = viewModel.archiveNote()
                             if (archived) {
                                 onShowSnackbar("Note archived")
@@ -368,7 +359,6 @@ fun AddNoteScreen(
                     leadingContent = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                     modifier = Modifier.clickable { 
                         showMoreSheet = false
-                        hasShownSavedMessage = true
                         val deleted = viewModel.deleteNote()
                         if (deleted) {
                             onShowSnackbar("Note moved to trash")

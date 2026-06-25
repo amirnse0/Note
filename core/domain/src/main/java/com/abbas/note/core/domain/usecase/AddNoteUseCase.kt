@@ -9,7 +9,7 @@ class AddNoteUseCase @Inject constructor(
     private val noteRepository: NoteRepository
 ){
     suspend operator fun invoke(note: Note, labelIds: List<Int> = emptyList()) {
-        if (note.content.isBlank()) throw ValidationException.EmptyContentTitleException()
+        if (note.title.isBlank() && note.content.isBlank()) throw ValidationException.EmptyContentTitleException()
         if (labelIds.isEmpty()) {
             noteRepository.insertNote(note)
         } else {

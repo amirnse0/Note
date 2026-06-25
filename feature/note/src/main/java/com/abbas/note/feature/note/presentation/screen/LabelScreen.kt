@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.DropdownMenu
@@ -53,7 +55,8 @@ fun LabelScreen(
     onNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     onRenameLabel: (String) -> Unit = {},
-    onDeleteLabel: () -> Unit = {}
+    onDeleteLabel: () -> Unit = {},
+    onAddNote: () -> Unit = {}
 ) {
     val emptyMessage = "No notes with this label yet" // We can add this to strings.xml later if requested
     val emptyIcon = Icons.AutoMirrored.Outlined.Label
@@ -162,6 +165,11 @@ fun LabelScreen(
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddNote) {
+                Icon(Icons.Default.Add, contentDescription = "Add note")
+            }
         }
     ) { innerPadding ->
         if (notes.isEmpty()) {

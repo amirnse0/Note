@@ -135,6 +135,16 @@ class AddNoteViewModel @Inject constructor(
         }
     }
 
+    fun preSelectLabelByName(name: String) {
+        viewModelScope.launch {
+            val labels = getAllLabelsUseCase().first()
+            val label = labels.find { it.name.equals(name, ignoreCase = true) }
+            if (label != null && !_uiState.value.selectedLabels.contains(label)) {
+                _uiState.update { state -> state.copy(selectedLabels = state.selectedLabels + label) }
+            }
+        }
+    }
+
     fun createAndSelectLabel(name: String) {
         viewModelScope.launch {
             val label = Label(name = name)

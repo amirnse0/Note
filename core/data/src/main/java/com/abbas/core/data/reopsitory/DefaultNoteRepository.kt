@@ -23,6 +23,10 @@ class DefaultNoteRepository @Inject constructor(
         noteDao.deleteNote(note.asEntityModel())
     }
 
+    override suspend fun emptyTrash() {
+        noteDao.deleteAllDeletedNotes()
+    }
+
     override suspend fun getNoteById(noteId: Int): Note? {
         return noteDao.getNoteById(noteId.toLong())?.asExternalModel()
     }

@@ -7,6 +7,7 @@ interface NoteRepository {
     suspend fun insertNote(note: Note): Long
     suspend fun updateNote(note: Note)
     suspend fun deleteNote(note: Note)
+    suspend fun emptyTrash()
     suspend fun getNoteById(noteId: Int): Note?
     suspend fun insertNoteWithLabels(note: Note, labelIds: List<Int>)
     suspend fun updateNoteWithLabels(note: Note, labelIds: List<Int>)

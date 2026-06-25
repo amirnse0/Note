@@ -40,11 +40,15 @@ fun TrashScreen(
     notes: List<NoteItem>,
     onMenuClick: () -> Unit,
     onEmptyTrashClick: () -> Unit,
-    onNoteClick: (Long) -> Unit,
+    onDeleteForeverClick: (Long) -> Unit,
+    onRestoreNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showEmptyTrashDialog by remember { mutableStateOf(false) }
+    var noteIdToDeleteForever by remember { mutableStateOf<Long?>(null) }
+    var noteIdToRestore by remember { mutableStateOf<Long?>(null) }
 
+    // Empty Trash confirmation dialog
     if (showEmptyTrashDialog) {
         AlertDialog(
             onDismissRequest = { showEmptyTrashDialog = false },
@@ -61,6 +65,55 @@ fun TrashScreen(
             dismissButton = {
                 TextButton(onClick = { showEmptyTrashDialog = false }) {
                     Text(stringResource(R.string.empty_trash_dialog_cancel))
+                }
+            }
+        )
+    }
+
+    // Delete Forever confirmation dialog
+    if (noteIdToDeleteForever != null) {
+        AlertDialog(
+            onDismissRequest = { noteIdToDeleteForever = null },
+            title = { Text(stringResource(R.string.delete_forever_dialog_title)) },
+            text = { Text(stringResource(R.string.delete_forever_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = noteIdToDeleteForever
+                    noteIdToDeleteForever = null
+                    if (id != null) onDeleteForeverClick(id)
+                }) {
+                    Text(
+                        text = stringResource(R.string.delete_forever_dialog_confirm),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { noteIdToDeleteForever = null }) {
+                    Text(stringResource(R.string.delete_forever_dialog_cancel))
+                }
+            }
+        )
+    }
+
+    // Restore Note confirmation dialog
+    if (noteIdToRestore != null) {
+        AlertDialog(
+            onDismissRequest = { noteIdToRestore = null },
+            title = { Text(stringResource(R.string.restore_note_dialog_title)) },
+            text = { Text(stringResource(R.string.restore_note_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = noteIdToRestore
+                    noteIdToRestore = null
+                    if (id != null) onRestoreNoteClick(id)
+                }) {
+                    Text(stringResource(R.string.restore_note_dialog_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { noteIdToRestore = null }) {
+                    Text(stringResource(R.string.restore_note_dialog_cancel))
                 }
             }
         )
@@ -124,8 +177,9 @@ fun TrashScreen(
         } else {
             NotesListContent(
                 notes = notes,
-                isGridView = false, // Keep it simple as a list in the trash
-                onNoteClick = onNoteClick,
+                isGridView = false,
+                onNoteClick = { noteId -> noteIdToRestore = noteId },
+                onNoteLongClick = { noteId -> noteIdToDeleteForever = noteId },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -142,7 +196,8 @@ fun TrashScreenPreview() {
             notes = emptyList(),
             onMenuClick = {},
             onEmptyTrashClick = {},
-            onNoteClick = {}
+            onDeleteForeverClick = {},
+            onRestoreNoteClick = {}
         )
     }
 }
@@ -173,7 +228,8 @@ fun TrashScreenWithNotesPreview() {
             notes = dummyNotes,
             onMenuClick = {},
             onEmptyTrashClick = {},
-            onNoteClick = {}
+            onDeleteForeverClick = {},
+            onRestoreNoteClick = {}
         )
     }
 }

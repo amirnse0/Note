@@ -56,7 +56,8 @@ fun LabelScreen(
     modifier: Modifier = Modifier,
     onRenameLabel: (String) -> Unit = {},
     onDeleteLabel: () -> Unit = {},
-    onAddNote: () -> Unit = {}
+    onAddNote: () -> Unit = {},
+    onNoteLongClick: (Long) -> Unit = {}
 ) {
     val emptyMessage = "No notes with this label yet" // We can add this to strings.xml later if requested
     val emptyIcon = Icons.AutoMirrored.Outlined.Label
@@ -65,6 +66,7 @@ fun LabelScreen(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var renameText by remember { mutableStateOf(labelName) }
+    var noteIdToTrash by remember { mutableStateOf<Long?>(null) }
 
     if (showRenameDialog) {
         AlertDialog(
@@ -112,6 +114,29 @@ fun LabelScreen(
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Move to Trash confirmation dialog
+    if (noteIdToTrash != null) {
+        AlertDialog(
+            onDismissRequest = { noteIdToTrash = null },
+            title = { Text(stringResource(R.string.move_to_trash_dialog_title)) },
+            text = { Text(stringResource(R.string.move_to_trash_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = noteIdToTrash
+                    noteIdToTrash = null
+                    if (id != null) onNoteLongClick(id)
+                }) {
+                    Text(stringResource(R.string.move_to_trash_dialog_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { noteIdToTrash = null }) {
+                    Text(stringResource(R.string.move_to_trash_dialog_cancel))
                 }
             }
         )
@@ -199,6 +224,7 @@ fun LabelScreen(
                 notes = notes,
                 isGridView = isGridView,
                 onNoteClick = onNoteClick,
+                onNoteLongClick = { noteId -> noteIdToTrash = noteId },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

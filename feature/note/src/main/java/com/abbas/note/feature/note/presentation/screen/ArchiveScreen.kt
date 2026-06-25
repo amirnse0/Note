@@ -10,17 +10,22 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -40,12 +45,37 @@ fun ArchiveScreen(
     onSortClick: () -> Unit,
     onToggleGridView: () -> Unit,
     onNoteClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNoteLongClick: (Long) -> Unit = {}
 ) {
     val title = stringResource(R.string.archive_screen_title)
     val emptyMessage = stringResource(R.string.archive_empty_message)
     val emptyIcon = Icons.Outlined.Archive
 
+    var noteIdToTrash by remember { mutableStateOf<Long?>(null) }
+
+    // Move to Trash confirmation dialog
+    if (noteIdToTrash != null) {
+        AlertDialog(
+            onDismissRequest = { noteIdToTrash = null },
+            title = { Text(stringResource(R.string.move_to_trash_dialog_title)) },
+            text = { Text(stringResource(R.string.move_to_trash_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val id = noteIdToTrash
+                    noteIdToTrash = null
+                    if (id != null) onNoteLongClick(id)
+                }) {
+                    Text(stringResource(R.string.move_to_trash_dialog_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { noteIdToTrash = null }) {
+                    Text(stringResource(R.string.move_to_trash_dialog_cancel))
+                }
+            }
+        )
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -100,6 +130,7 @@ fun ArchiveScreen(
                 notes = notes,
                 isGridView = isGridView,
                 onNoteClick = onNoteClick,
+                onNoteLongClick = { noteId -> noteIdToTrash = noteId },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

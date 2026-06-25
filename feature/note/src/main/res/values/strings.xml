@@ -25,6 +25,11 @@
     <string name="restore_note_dialog_cancel">Cancel</string>
 
 
+    <string name="move_to_trash_dialog_title">Move to Trash?</string>
+    <string name="move_to_trash_dialog_message">This note will be moved to Trash.</string>
+    <string name="move_to_trash_dialog_confirm">Move to Trash</string>
+    <string name="move_to_trash_dialog_cancel">Cancel</string>
+
     <string name="drawer_notes">Notes</string>
     <string name="drawer_labels">Labels</string>
     <string name="drawer_edit">Edit</string>

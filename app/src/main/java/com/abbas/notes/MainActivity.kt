@@ -53,7 +53,10 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
 
                 val homeViewModel: com.abbas.note.feature.note.presentation.screen.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+                val trashViewModel: com.abbas.note.feature.note.presentation.screen.TrashViewModel = androidx.hilt.navigation.compose.hiltViewModel()
                 val allNotes by homeViewModel.notes.collectAsStateWithLifecycle()
+                val searchQuery by homeViewModel.searchQuery.collectAsStateWithLifecycle()
+                val searchResults by homeViewModel.searchResults.collectAsStateWithLifecycle()
 
                 val allLabelsDb by homeViewModel.labels.collectAsStateWithLifecycle()
                 val crossRefs by homeViewModel.noteLabelCrossRefs.collectAsStateWithLifecycle()
@@ -131,29 +134,39 @@ class MainActivity : ComponentActivity() {
                         closeDrawer()
                     }
                 ) {
-                    when (currentRoute) {
-                        DrawerRoute.Archive -> {
-                            ArchiveScreen(
-                                notes = displayedNotes,
-                                isGridView = isGridView,
-                                onMenuClick = { scope.launch { drawerState.open() } },
-                                onSearchClick = { /* Handle search click */ },
-                                onSortClick = { showSortSheet = true },
-                                onToggleGridView = { isGridView = !isGridView },
-                                onNoteClick = { noteId ->
-                                    currentRoute = DrawerRoute.AddNote(noteId)
-                                }
-                            )
+                    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                        when (currentRoute) {
+                            DrawerRoute.Archive -> {
+                                ArchiveScreen(
+                                    notes = displayedNotes,
+                                    isGridView = isGridView,
+                                    onMenuClick = { scope.launch { drawerState.open() } },
+                                    onSearchClick = {},
+                                    onSortClick = { showSortSheet = true },
+                                    onToggleGridView = { isGridView = !isGridView },
+                                    onNoteClick = { noteId ->
+                                        currentRoute = DrawerRoute.AddNote(noteId)
+                                    },
+                                    onNoteLongClick = { noteId ->
+                                        val note = allNotes.find { it.id == noteId }
+                                        if (note != null) homeViewModel.deleteNote(note)
+                                    }
+                                )
                         }
                         DrawerRoute.Trash -> {
                             TrashScreen(
                                 notes = displayedNotes,
                                 onMenuClick = { scope.launch { drawerState.open() } },
                                 onEmptyTrashClick = {
-                                    // TODO: Dispatch empty trash intent to viewmodel
+                                    trashViewModel.emptyTrash()
                                 },
-                                onNoteClick = { noteId ->
-                                    currentRoute = DrawerRoute.AddNote(noteId)
+                                onDeleteForeverClick = { noteId ->
+                                    val note = allNotes.find { it.id == noteId }
+                                    if (note != null) trashViewModel.deleteNoteForever(note)
+                                },
+                                onRestoreNoteClick = { noteId ->
+                                    val note = allNotes.find { it.id == noteId }
+                                    if (note != null) trashViewModel.retrieveNote(note)
                                 }
                             )
                         }
@@ -182,11 +195,11 @@ class MainActivity : ComponentActivity() {
                                 notes = displayedNotes,
                                 isGridView = isGridView,
                                 onMenuClick = { scope.launch { drawerState.open() } },
-                                onSearchClick = { /* Handle search click */ },
+                                onSearchClick = {},
                                 onSortClick = { showSortSheet = true },
                                 onToggleGridView = { isGridView = !isGridView },
                                 onNoteClick = { noteId ->
-                                    currentRoute = DrawerRoute.AddNote(noteId)
+                                    currentRoute = DrawerRoute.AddNote(noteId = noteId, defaultLabelName = labelName)
                                 },
                                 onRenameLabel = { newName ->
                                     if (label != null) {
@@ -199,14 +212,30 @@ class MainActivity : ComponentActivity() {
                                         homeViewModel.deleteLabel(label)
                                         currentRoute = DrawerRoute.Notes
                                     }
+                                },
+                                onAddNote = {
+                                    currentRoute = DrawerRoute.AddNote(defaultLabelName = labelName)
+                                },
+                                onNoteLongClick = { noteId ->
+                                    val note = allNotes.find { it.id == noteId }
+                                    if (note != null) homeViewModel.deleteNote(note)
                                 }
                             )
                         }
                         is DrawerRoute.AddNote -> {
-                            val noteId = (currentRoute as DrawerRoute.AddNote).noteId
+                            val addNoteRoute = currentRoute as DrawerRoute.AddNote
+                            val noteId = addNoteRoute.noteId
+                            val defaultLabelName = addNoteRoute.defaultLabelName
                             com.abbas.note.feature.note.presentation.screen.AddNoteScreen(
                                 noteId = noteId,
-                                onBackClick = { currentRoute = DrawerRoute.Notes },
+                                defaultLabelName = defaultLabelName,
+                                onBackClick = {
+                                    currentRoute = if (defaultLabelName != null) {
+                                        DrawerRoute.Label(defaultLabelName)
+                                    } else {
+                                        DrawerRoute.Notes
+                                    }
+                                },
                                 onShowSnackbar = { message ->
                                     scope.launch {
                                         snackbarHostState.showSnackbar(message)
@@ -217,7 +246,6 @@ class MainActivity : ComponentActivity() {
                         else -> {
                             Scaffold(
                                 modifier = Modifier.fillMaxSize(),
-                                snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
                                 floatingActionButton = {
                                     androidx.compose.material3.FloatingActionButton(
                                         onClick = { currentRoute = DrawerRoute.AddNote() },
@@ -238,10 +266,12 @@ class MainActivity : ComponentActivity() {
                                         onMenuClick = {
                                             scope.launch { drawerState.open() }
                                         },
-                                        searchResults = emptyList(),
+                                        searchResults = searchResults,
                                         onNoteClick = { noteId ->
                                             currentRoute = DrawerRoute.AddNote(noteId)
-                                        }
+                                        },
+                                        query = searchQuery,
+                                        onQueryChange = homeViewModel::onSearchQueryChange
                                     )
                                     NotesListContent(
                                         notes = displayedNotes,
@@ -257,6 +287,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                    }
+                        // Shared SnackbarHost — visible on all screens
+                        androidx.compose.material3.SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                        )
                     }
                 }
 

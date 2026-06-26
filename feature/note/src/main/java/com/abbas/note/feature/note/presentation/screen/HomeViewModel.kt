@@ -9,11 +9,21 @@ import com.abbas.note.core.domain.usecase.UpdateLabelUseCase
 import com.abbas.note.core.domain.usecase.DeleteLabelUseCase
 import com.abbas.note.core.domain.usecase.GetAllNoteLabelCrossRefsUseCase
 import com.abbas.note.core.domain.usecase.DeleteNoteUseCase
+import com.abbas.note.core.domain.usecase.SearchNotesUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
+import com.abbas.note.core.model.NoteStatus
+import com.abbas.note.feature.note.item.NoteItem
+import com.abbas.note.feature.note.item.asUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -26,7 +36,8 @@ class HomeViewModel @Inject constructor(
     private val updateLabelUseCase: UpdateLabelUseCase,
     private val deleteLabelUseCase: DeleteLabelUseCase,
     getAllNoteLabelCrossRefsUseCase: GetAllNoteLabelCrossRefsUseCase,
-    private val deleteNoteUseCase: DeleteNoteUseCase
+    private val deleteNoteUseCase: DeleteNoteUseCase,
+    private val searchNotesUseCase: SearchNotesUseCase
 ) : ViewModel() {
 
     val notes: StateFlow<List<Note>> = getAllNotesUseCase()
@@ -49,6 +60,36 @@ class HomeViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    // --- Search ---
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val searchResults: StateFlow<List<NoteItem>> = _searchQuery
+        .flatMapLatest { query ->
+            if (query.isBlank()) {
+                flowOf(emptyList())
+            } else {
+                searchNotesUseCase(query).map { notes ->
+                    notes
+                        .filter { it.status == NoteStatus.NORMAL }
+                        .map { it.asUiModel() }
+                }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
+
+    // --- Labels ---
 
     fun createLabel(name: String) {
         viewModelScope.launch {

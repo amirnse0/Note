@@ -44,17 +44,18 @@ fun HomeSearchBar(
     onMenuClick: () -> Unit,
     searchResults: List<NoteItem>,
     onNoteClick: (Long) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     initialExpanded: Boolean = false
 ) {
-    var query by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(initialExpanded) }
 
     SearchBar(
         inputField = {
             SearchBarDefaults.InputField(
                 query = query,
-                onQueryChange = { query = it },
+                onQueryChange = { onQueryChange(it) },
                 onSearch = { expanded = false },
                 expanded = expanded,
                 onExpandedChange = { expanded = it },
@@ -64,7 +65,7 @@ fun HomeSearchBar(
                         if (isExpanded) {
                             IconButton(onClick = {
                                 expanded = false
-                                query = ""
+                                onQueryChange("")
                             }) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                             }
@@ -79,7 +80,7 @@ fun HomeSearchBar(
                     AnimatedContent(targetState = expanded, label = "SearchBar Trailing Icons") { isExpanded ->
                         if (isExpanded) {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }) {
+                                IconButton(onClick = { onQueryChange("") }) {
                                     Icon(Icons.Default.Close, contentDescription = "Clear")
                                 }
                             }
@@ -127,7 +128,9 @@ private fun HomeSearchBarPreview() {
         onSortClick = {},
         onMenuClick = {},
         searchResults = emptyList(),
-        onNoteClick = {}
+        onNoteClick = {},
+        query = "",
+        onQueryChange = {}
     )
 }
 
@@ -176,6 +179,8 @@ private fun HomeSearchBarExpandedPreview() {
         onMenuClick = {},
         searchResults = sampleNotes,
         onNoteClick = {},
+        query = "note",
+        onQueryChange = {},
         initialExpanded = true
     )
 }

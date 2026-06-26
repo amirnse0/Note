@@ -6,12 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,12 +39,40 @@ fun NotesListContent(
     notes: List<NoteItem>,
     isGridView: Boolean,
     onNoteClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNoteLongClick: (Long) -> Unit = {}
 ) {
     val configuration = LocalConfiguration.current
 
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val gridColumns = if (isLandscape) 3 else 2
+
+    if (notes.isEmpty()) {
+        androidx.compose.foundation.layout.Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                androidx.compose.foundation.Image(
+                    imageVector = androidx.compose.material.icons.Icons.Default.List,
+                    contentDescription = "Empty Notes",
+                    modifier = Modifier.size(120.dp),
+                    alpha = 0.5f,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = androidx.compose.ui.res.stringResource(com.abbas.note.feature.note.R.string.home_empty_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        return
+    }
 
     if (isGridView) {
         LazyVerticalStaggeredGrid(
@@ -51,7 +85,8 @@ fun NotesListContent(
             items(notes, key = { it.id }) { note ->
                 NoteGridCard(
                     note = note,
-                    onClick = { onNoteClick(note.id) }
+                    onClick = { onNoteClick(note.id) },
+                    onLongClick = { onNoteLongClick(note.id) }
                 )
             }
         }
@@ -64,23 +99,26 @@ fun NotesListContent(
             items(notes, key = { it.id }) { note ->
                 NoteListCard(
                     note = note,
-                    onClick = { onNoteClick(note.id) }
+                    onClick = { onNoteClick(note.id) },
+                    onLongClick = { onNoteLongClick(note.id) }
                 )
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NoteListCard(
-    modifier: Modifier = Modifier,
     note: NoteItem,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color(note.color))
     ) {
@@ -113,16 +151,18 @@ fun NoteListCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NoteGridCard(
     note: NoteItem,
     onClick: () -> Unit,
+    onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color(note.color))
     ) {

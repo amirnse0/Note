@@ -42,7 +42,7 @@ sealed interface DrawerRoute {
     data class EditLabels(val startInCreateMode: Boolean) : DrawerRoute
     data object Settings : DrawerRoute
     data object AboutUs : DrawerRoute
-    data object AddNote : DrawerRoute
+    data class AddNote(val noteId: Long? = null, val defaultLabelName: String? = null) : DrawerRoute
 }
 
 @Composable

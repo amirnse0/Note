@@ -7,7 +7,7 @@ import javax.inject.Inject
 class AddLabelUseCase @Inject constructor(
     private val labelRepository: LabelRepository
 ) {
-    suspend operator fun invoke(label: Label) {
-        labelRepository.insertLabel(label)
+    suspend operator fun invoke(label: Label): Long {
+        return labelRepository.insertLabel(label)
     }
 }

@@ -23,6 +23,10 @@ class DefaultNoteRepository @Inject constructor(
         noteDao.deleteNote(note.asEntityModel())
     }
 
+    override suspend fun emptyTrash() {
+        noteDao.deleteAllDeletedNotes()
+    }
+
     override suspend fun getNoteById(noteId: Int): Note? {
         return noteDao.getNoteById(noteId.toLong())?.asExternalModel()
     }
@@ -32,6 +36,19 @@ class DefaultNoteRepository @Inject constructor(
         labelIds: List<Int>
     ) {
         noteDao.insertNoteWithLabels(note.asEntityModel(), labelIds.map { it.toLong() })
+    }
+
+    override suspend fun updateNoteWithLabels(
+        note: Note,
+        labelIds: List<Int>
+    ) {
+        noteDao.updateNoteWithLabels(note.asEntityModel(), labelIds.map { it.toLong() })
+    }
+
+    override fun getAllNotes(): Flow<List<Note>> {
+        return noteDao.getAllNotes().map { noteEntities ->
+            noteEntities.map { it.asExternalModel() }
+        }
     }
 
     override fun getNotesInFolder(folderId: Int): Flow<List<Note>> {
@@ -49,6 +66,12 @@ class DefaultNoteRepository @Inject constructor(
     override fun searchNotes(query: String): Flow<List<Note>> {
         return noteDao.searchNotes(query).map { noteEntities ->
             noteEntities.map { it.asExternalModel() }
+        }
+    }
+
+    override fun getAllNoteLabelCrossRefs(): Flow<List<Pair<Long, Long>>> {
+        return noteDao.getAllNoteLabelCrossRefs().map { list ->
+            list.map { it.noteId to it.labelId }
         }
     }
 }

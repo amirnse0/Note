@@ -48,6 +48,13 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Checkbox
+import com.abbas.note.core.model.Label
+import com.abbas.note.core.model.NoteStatus
+import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -78,39 +85,87 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.feature.note.R
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.graphics.toArgb
+import androidx.hilt.navigation.compose.hiltViewModel
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AddNoteScreen(
     onBackClick: () -> Unit,
-    labels: List<String>, // Passed just for preview/UI purposes for now
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onShowSnackbar: (String) -> Unit = {},
+    noteId: Long? = null,
+    defaultLabelName: String? = null,
+    viewModel: AddNoteViewModel = hiltViewModel()
 ) {
-    var title by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var selectedColor by remember { mutableStateOf(Color.Transparent) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val allLabels by viewModel.allLabels.collectAsStateWithLifecycle()
 
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var showColorSheet by remember { mutableStateOf(false) }
+    var showLabelsSheet by remember { mutableStateOf(false) }
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
 
     val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(noteId) {
+        viewModel.reset()
+        if (noteId != null) {
+            viewModel.initialize(noteId)
+        } else if (defaultLabelName != null) {
+            viewModel.preSelectLabelByName(defaultLabelName)
+        }
         focusRequester.requestFocus()
+    }
+
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+
+    val handleSaveAndExit = {
+        when (viewModel.saveNote()) {
+            SaveResult.SAVED -> onShowSnackbar("Note saved")
+            SaveResult.UNCHANGED -> { /* nothing */ }
+            SaveResult.EMPTY -> { /* silently discard empty note */ }
+        }
+    }
+
+    // Keep DisposableEffect always referencing the latest lambda (avoids stale closure)
+    val currentHandleSaveAndExit by androidx.compose.runtime.rememberUpdatedState(handleSaveAndExit)
+
+    androidx.activity.compose.BackHandler {
+        currentHandleSaveAndExit()
+        onBackClick()
+    }
+
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                currentHandleSaveAndExit()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            currentHandleSaveAndExit()
+        }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = if (selectedColor == Color.Transparent) MaterialTheme.colorScheme.background else selectedColor,
+        containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.background else Color(uiState.color),
         topBar = {
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(onClick = {
+                        handleSaveAndExit()
+                        onBackClick()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -121,8 +176,32 @@ fun AddNoteScreen(
                     IconButton(onClick = { /* Alarm */ }) {
                         Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
                     }
-                    IconButton(onClick = { /* Archive */ }) {
-                        Icon(Icons.Outlined.Archive, contentDescription = stringResource(R.string.archive_screen_title))
+                    if (uiState.status == NoteStatus.ARCHIVED) {
+                        IconButton(onClick = {
+                            viewModel.unarchiveNote()
+                            onShowSnackbar("Note unarchived")
+                            onBackClick()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.Unarchive,
+                                contentDescription = stringResource(R.string.unarchive_note)
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = {
+                            val archived = viewModel.archiveNote()
+                            if (archived) {
+                                onShowSnackbar("Note archived")
+                            } else {
+                                onShowSnackbar("Note discarded")
+                            }
+                            onBackClick()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Archive,
+                                contentDescription = stringResource(R.string.archive_note)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -132,7 +211,7 @@ fun AddNoteScreen(
         },
         bottomBar = {
             BottomAppBar(
-                containerColor = if (selectedColor == Color.Transparent) MaterialTheme.colorScheme.surface else selectedColor,
+                containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.surface else Color(uiState.color),
                 contentPadding = WindowInsets.ime.asPaddingValues() // Adjust for keyboard
             ) {
                 if (showFontTape) {
@@ -203,8 +282,8 @@ fun AddNoteScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             TextField(
-                value = title,
-                onValueChange = { title = it },
+                value = uiState.title,
+                onValueChange = { viewModel.updateTitle(it) },
                 placeholder = { 
                     Text(
                         stringResource(R.string.title_hint),
@@ -224,8 +303,8 @@ fun AddNoteScreen(
             )
 
             TextField(
-                value = note,
-                onValueChange = { note = it },
+                value = uiState.content,
+                onValueChange = { viewModel.updateContent(it) },
                 placeholder = { 
                     Text(
                         stringResource(R.string.note_hint),
@@ -242,16 +321,23 @@ fun AddNoteScreen(
                 )
             )
             
-            if (labels.isNotEmpty()) {
+            if (uiState.selectedLabels.isNotEmpty()) {
                 FlowRow(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    labels.forEach { label ->
+                    uiState.selectedLabels.forEach { label ->
                         InputChip(
-                            selected = false,
-                            onClick = { /* Remove or action */ },
-                            label = { Text(label) }
+                            selected = true,
+                            onClick = { viewModel.selectLabel(label) },
+                            label = { Text(label.name) },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove label",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         )
                     }
                 }
@@ -271,7 +357,16 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_delete)) },
                     leadingContent = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false
+                        val deleted = viewModel.deleteNote()
+                        if (deleted) {
+                            onShowSnackbar("Note moved to trash")
+                        } else {
+                            onShowSnackbar("Note discarded")
+                        }
+                        onBackClick()
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_make_copy)) },
@@ -286,7 +381,10 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false
+                        showLabelsSheet = true
+                    }
                 )
             }
         }
@@ -366,10 +464,129 @@ fun AddNoteScreen(
                                 .clip(CircleShape)
                                 .background(if (color == Color.Transparent) MaterialTheme.colorScheme.surfaceVariant else color)
                                 .clickable {
-                                    selectedColor = color
+                                    viewModel.updateColor(color.toArgb())
                                     showColorSheet = false
                                 }
                         )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showLabelsSheet) {
+        var searchQuery by remember { mutableStateOf("") }
+        val filteredLabels = remember(allLabels, searchQuery) {
+            if (searchQuery.isBlank()) allLabels
+            else allLabels.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        }
+        val exactMatchExists = remember(allLabels, searchQuery) {
+            allLabels.any { it.name.equals(searchQuery, ignoreCase = true) }
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { showLabelsSheet = false },
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = "Label note",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            viewModel.createAndSelectLabel("New Label")
+                        }
+                        .padding(vertical = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Add New Label",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                // Search/Create Text Field
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Enter label name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Create new label button if query is not blank and does not exist exactly
+                if (searchQuery.isNotBlank() && !exactMatchExists) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                viewModel.createAndSelectLabel(searchQuery)
+                                searchQuery = ""
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Create \"$searchQuery\"",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp) // Limit height so it doesn't expand too much
+                ) {
+                    items(filteredLabels, key = { it.id }) { label ->
+                        val isSelected = uiState.selectedLabels.contains(label)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.selectLabel(label) }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { viewModel.selectLabel(label) }
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = label.name,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
                 }
             }
@@ -382,8 +599,7 @@ fun AddNoteScreen(
 fun AddNoteScreenPreview() {
     MaterialTheme {
         AddNoteScreen(
-            onBackClick = {},
-            labels = listOf("Work", "Ideas")
+            onBackClick = {}
         )
     }
 }

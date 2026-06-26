@@ -14,6 +14,22 @@
     <string name="empty_trash_dialog_confirm">Empty Trash</string>
     <string name="empty_trash_dialog_cancel">Cancel</string>
 
+    <string name="delete_forever_dialog_title">Delete Forever?</string>
+    <string name="delete_forever_dialog_message">This note will be permanently deleted and cannot be recovered.</string>
+    <string name="delete_forever_dialog_confirm">Delete Forever</string>
+    <string name="delete_forever_dialog_cancel">Cancel</string>
+
+    <string name="restore_note_dialog_title">Restore Note?</string>
+    <string name="restore_note_dialog_message">This note will be restored to your notes.</string>
+    <string name="restore_note_dialog_confirm">Restore</string>
+    <string name="restore_note_dialog_cancel">Cancel</string>
+
+
+    <string name="move_to_trash_dialog_title">Move to Trash?</string>
+    <string name="move_to_trash_dialog_message">This note will be moved to Trash.</string>
+    <string name="move_to_trash_dialog_confirm">Move to Trash</string>
+    <string name="move_to_trash_dialog_cancel">Cancel</string>
+
     <string name="drawer_notes">Notes</string>
     <string name="drawer_labels">Labels</string>
     <string name="drawer_edit">Edit</string>
@@ -58,4 +74,7 @@
     <string name="action_text_format">Text Format</string>
     <string name="action_more_options">More Options</string>
     <string name="action_add_attachment">Add Attachment</string>
+    <string name="home_empty_message">Notes you add appear here</string>
+    <string name="archive_note">Archive</string>
+    <string name="unarchive_note">Unarchive</string>
 </resources>

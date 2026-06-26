@@ -42,4 +42,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.material.iconsExtended)
+
+    testImplementation(libs.junit)
 }

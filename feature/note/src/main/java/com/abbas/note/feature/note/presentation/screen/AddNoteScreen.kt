@@ -375,7 +375,15 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_make_copy)) },
                     leadingContent = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false 
+                        if (viewModel.makeCopy()) {
+                            onShowSnackbar("Copy created")
+                            onBackClick()
+                        } else {
+                            onShowSnackbar("Cannot copy empty note")
+                        }
+                    }
                 )
                 val context = androidx.compose.ui.platform.LocalContext.current
                 ListItem(

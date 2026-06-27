@@ -242,6 +242,30 @@ class AddNoteViewModel @Inject constructor(
         return true
     }
 
+    fun makeCopy(): Boolean {
+        val currentState = _uiState.value
+        if (currentState.title.isBlank() && currentState.content.isBlank()) return false
+        
+        externalScope.launch {
+            try {
+                val note = Note(
+                    id = 0,
+                    title = currentState.title,
+                    content = currentState.content,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    color = currentState.color,
+                    isPinned = currentState.isPinned,
+                    status = currentState.status
+                )
+                addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+            } catch (e: Exception) {
+                // Handle error
+            }
+        }
+        return true
+    }
+
     fun archiveNote(): Boolean {
         val currentState = _uiState.value
         val noteId = editingNoteId

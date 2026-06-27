@@ -14,6 +14,15 @@ import com.abbas.note.core.database.model.NoteEntity
 import com.abbas.note.core.database.model.NoteFtsEntity
 import com.abbas.note.core.database.model.NoteLabelCrossRef
 
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE note ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         NoteEntity::class,
@@ -23,7 +32,7 @@ import com.abbas.note.core.database.model.NoteLabelCrossRef
         NoteFtsEntity::class,
         LabelFtsEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class NoteDatabase : RoomDatabase() {
@@ -43,6 +52,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "notebook_db"
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .build()
 
                 INSTANCE = instance

@@ -32,6 +32,7 @@ data class AddNoteUiState(
     val content: String = "",
     val color: Int = 0xFFFFFFFF.toInt(),
     val selectedLabels: List<Label> = emptyList(),
+    val isPinned: Boolean = false,
     val status: NoteStatus = NoteStatus.NORMAL
 )
 
@@ -69,6 +70,7 @@ class AddNoteViewModel @Inject constructor(
     private var editingNoteId: Long? = null
     private var editingNoteCreatedAt: Long = 0
     private var editingNoteStatus: NoteStatus = NoteStatus.NORMAL
+    private var editingNoteIsPinned: Boolean = false
     private var initialNoteState: AddNoteUiState? = null
 
     fun initialize(noteId: Long?) {
@@ -79,10 +81,12 @@ class AddNoteViewModel @Inject constructor(
                 val note = getSingleNoteUseCase(noteId.toInt())
                 editingNoteCreatedAt = note.createdAt
                 editingNoteStatus = note.status
+                editingNoteIsPinned = note.isPinned
                 val loadedState = AddNoteUiState(
                     title = note.title,
                     content = note.content,
                     color = note.color,
+                    isPinned = note.isPinned,
                     status = note.status
                 )
                 _uiState.update {
@@ -90,6 +94,7 @@ class AddNoteViewModel @Inject constructor(
                         title = note.title,
                         content = note.content,
                         color = note.color,
+                        isPinned = note.isPinned,
                         status = note.status
                     )
                 }
@@ -114,6 +119,10 @@ class AddNoteViewModel @Inject constructor(
 
     fun updateTitle(title: String) {
         _uiState.update { it.copy(title = title) }
+    }
+
+    fun togglePin() {
+        _uiState.update { it.copy(isPinned = !it.isPinned) }
     }
 
     fun updateContent(content: String) {
@@ -162,6 +171,7 @@ class AddNoteViewModel @Inject constructor(
         editingNoteId = null
         editingNoteCreatedAt = 0
         editingNoteStatus = NoteStatus.NORMAL
+        editingNoteIsPinned = false
         initialNoteState = null
     }
 
@@ -187,6 +197,7 @@ class AddNoteViewModel @Inject constructor(
                             createdAt = editingNoteCreatedAt,
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
+                            isPinned = currentState.isPinned,
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -198,6 +209,7 @@ class AddNoteViewModel @Inject constructor(
                             createdAt = System.currentTimeMillis(),
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
+                            isPinned = currentState.isPinned,
                             status = NoteStatus.NORMAL
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -244,6 +256,7 @@ class AddNoteViewModel @Inject constructor(
                             createdAt = System.currentTimeMillis(),
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
+                            isPinned = currentState.isPinned,
                             status = NoteStatus.ARCHIVED
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -74,6 +75,9 @@ fun NotesListContent(
         return
     }
 
+    val pinnedNotes = notes.filter { it.isPinned }
+    val otherNotes = notes.filter { !it.isPinned }
+
     if (isGridView) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(gridColumns),
@@ -82,7 +86,34 @@ fun NotesListContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalItemSpacing = 8.dp
         ) {
-            items(notes, key = { it.id }) { note ->
+            if (pinnedNotes.isNotEmpty()) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Text(
+                        text = "PINNED",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                items(pinnedNotes, key = { it.id }) { note ->
+                    NoteGridCard(
+                        note = note,
+                        onClick = { onNoteClick(note.id) },
+                        onLongClick = { onNoteLongClick(note.id) }
+                    )
+                }
+                if (otherNotes.isNotEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Text(
+                            text = "OTHERS",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            items(otherNotes, key = { it.id }) { note ->
                 NoteGridCard(
                     note = note,
                     onClick = { onNoteClick(note.id) },
@@ -96,7 +127,34 @@ fun NotesListContent(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(notes, key = { it.id }) { note ->
+            if (pinnedNotes.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "PINNED",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                items(pinnedNotes, key = { it.id }) { note ->
+                    NoteListCard(
+                        note = note,
+                        onClick = { onNoteClick(note.id) },
+                        onLongClick = { onNoteLongClick(note.id) }
+                    )
+                }
+                if (otherNotes.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "OTHERS",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            items(otherNotes, key = { it.id }) { note ->
                 NoteListCard(
                     note = note,
                     onClick = { onNoteClick(note.id) },

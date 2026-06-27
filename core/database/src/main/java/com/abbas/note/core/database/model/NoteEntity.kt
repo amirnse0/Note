@@ -23,6 +23,8 @@ data class NoteEntity(
     val status: String,
     @CI(name = "folder_id")
     val folderId: Long = ROOT_FOLDER_ID,
+    @CI(name = "is_pinned")
+    val isPinned: Boolean = false,
 )
 
 fun NoteEntity.asExternalModel() = Note(
@@ -33,6 +35,7 @@ fun NoteEntity.asExternalModel() = Note(
     updatedAt = updatedAt,
     color = color,
     showContent = showContent,
+    isPinned = isPinned,
     status = NoteStatus.valueOf(status),
     folderId = folderId
 )
@@ -45,6 +48,7 @@ fun Note.asEntityModel() = NoteEntity(
     updatedAt = updatedAt,
     color = color,
     showContent = showContent,
+    isPinned = isPinned,
     status = status.toString(),
     folderId = folderId
 )

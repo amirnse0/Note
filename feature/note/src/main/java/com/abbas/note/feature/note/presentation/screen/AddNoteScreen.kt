@@ -377,10 +377,29 @@ fun AddNoteScreen(
                     leadingContent = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                     modifier = Modifier.clickable { showMoreSheet = false }
                 )
+                val context = androidx.compose.ui.platform.LocalContext.current
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_send)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false 
+                        val shareText = buildString {
+                            if (uiState.title.isNotBlank()) append(uiState.title).append("\n\n")
+                            if (uiState.content.isNotBlank()) append(uiState.content)
+                        }.trim()
+                        
+                        if (shareText.isNotEmpty()) {
+                            val sendIntent = android.content.Intent().apply {
+                                action = android.content.Intent.ACTION_SEND
+                                putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                                type = "text/plain"
+                            }
+                            val shareIntent = android.content.Intent.createChooser(sendIntent, null)
+                            context.startActivity(shareIntent)
+                        } else {
+                            onShowSnackbar("Cannot share an empty note")
+                        }
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },

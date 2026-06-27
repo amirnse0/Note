@@ -109,6 +109,7 @@ fun HomeSearchBar(
                 horizontal = if (expanded) 0.dp else 16.dp,
                 vertical = if (expanded) 0.dp else 8.dp
             ),
+        windowInsets = androidx.compose.foundation.layout.WindowInsets(0.dp),
         content = {
             NotesListContent(
                 notes = searchResults,

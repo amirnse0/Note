@@ -2,6 +2,7 @@ package com.abbas.note.core.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.abbas.note.core.model.ChecklistItem
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.NoteStatus
 import com.abbas.note.core.model.ROOT_FOLDER_ID
@@ -25,6 +26,10 @@ data class NoteEntity(
     val folderId: Long = ROOT_FOLDER_ID,
     @CI(name = "is_pinned")
     val isPinned: Boolean = false,
+    @CI(name = "has_checkboxes")
+    val hasCheckboxes: Boolean = false,
+    @CI(name = "checklist")
+    val checklist: List<ChecklistItem> = emptyList()
 )
 
 fun NoteEntity.asExternalModel() = Note(
@@ -36,6 +41,8 @@ fun NoteEntity.asExternalModel() = Note(
     color = color,
     showContent = showContent,
     isPinned = isPinned,
+    hasCheckboxes = hasCheckboxes,
+    checklist = checklist,
     status = NoteStatus.valueOf(status),
     folderId = folderId
 )
@@ -49,6 +56,8 @@ fun Note.asEntityModel() = NoteEntity(
     color = color,
     showContent = showContent,
     isPinned = isPinned,
+    hasCheckboxes = hasCheckboxes,
+    checklist = checklist,
     status = status.toString(),
     folderId = folderId
 )

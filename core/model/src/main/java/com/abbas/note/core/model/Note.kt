@@ -9,6 +9,8 @@ data class Note(
     val color: Int,
     val showContent: Boolean = true,
     val isPinned: Boolean = false,
+    val hasCheckboxes: Boolean = false,
+    val checklist: List<ChecklistItem> = emptyList(),
     val status: NoteStatus = NoteStatus.NORMAL,
     val folderId: Long = -1
 )

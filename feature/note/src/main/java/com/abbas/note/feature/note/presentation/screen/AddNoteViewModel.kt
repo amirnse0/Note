@@ -14,6 +14,7 @@ import com.abbas.note.core.domain.usecase.UnarchiveNoteUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
+import com.abbas.note.core.model.ChecklistItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,8 @@ data class AddNoteUiState(
     val color: Int = 0xFFFFFFFF.toInt(),
     val selectedLabels: List<Label> = emptyList(),
     val isPinned: Boolean = false,
+    val hasCheckboxes: Boolean = false,
+    val checklist: List<ChecklistItem> = emptyList(),
     val status: NoteStatus = NoteStatus.NORMAL
 )
 
@@ -87,6 +90,8 @@ class AddNoteViewModel @Inject constructor(
                     content = note.content,
                     color = note.color,
                     isPinned = note.isPinned,
+                    hasCheckboxes = note.hasCheckboxes,
+                    checklist = note.checklist,
                     status = note.status
                 )
                 _uiState.update {
@@ -95,6 +100,8 @@ class AddNoteViewModel @Inject constructor(
                         content = note.content,
                         color = note.color,
                         isPinned = note.isPinned,
+                        hasCheckboxes = note.hasCheckboxes,
+                        checklist = note.checklist,
                         status = note.status
                     )
                 }
@@ -127,6 +134,62 @@ class AddNoteViewModel @Inject constructor(
 
     fun updateContent(content: String) {
         _uiState.update { it.copy(content = content) }
+    }
+
+    fun toggleCheckboxes() {
+        _uiState.update { state ->
+            val newHasCheckboxes = !state.hasCheckboxes
+            if (newHasCheckboxes) {
+                // Convert text to checklist
+                val newChecklist = if (state.content.isBlank()) {
+                    listOf(ChecklistItem("", false))
+                } else {
+                    state.content.split("\n").map { line ->
+                        val trimmed = line.trimStart()
+                        val isChecked = trimmed.startsWith("- [x]")
+                        val text = trimmed.removePrefix("- [x] ").removePrefix("- [ ] ")
+                        ChecklistItem(text = text, isChecked = isChecked)
+                    }
+                }
+                state.copy(hasCheckboxes = true, checklist = newChecklist, content = "")
+            } else {
+                // Convert checklist to text and prepend to existing content
+                val convertedChecklist = state.checklist.joinToString("\n") { it.text }
+                val combinedContent = if (state.content.isNotBlank()) {
+                    if (convertedChecklist.isNotBlank()) "$convertedChecklist\n\n${state.content}" else state.content
+                } else {
+                    convertedChecklist
+                }
+                state.copy(hasCheckboxes = false, content = combinedContent.trim(), checklist = emptyList())
+            }
+        }
+    }
+
+    fun updateChecklistItem(index: Int, text: String, isChecked: Boolean) {
+        _uiState.update { state ->
+            val newList = state.checklist.toMutableList()
+            if (index in newList.indices) {
+                newList[index] = ChecklistItem(text, isChecked)
+            }
+            state.copy(checklist = newList)
+        }
+    }
+
+    fun addChecklistItem() {
+        _uiState.update { state ->
+            val newList = state.checklist + ChecklistItem("", false)
+            state.copy(checklist = newList)
+        }
+    }
+
+    fun removeChecklistItem(index: Int) {
+        _uiState.update { state ->
+            val newList = state.checklist.toMutableList()
+            if (index in newList.indices) {
+                newList.removeAt(index)
+            }
+            state.copy(checklist = newList)
+        }
     }
 
     fun updateColor(color: Int) {
@@ -198,6 +261,8 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -210,6 +275,8 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
                             status = NoteStatus.NORMAL
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -256,6 +323,8 @@ class AddNoteViewModel @Inject constructor(
                     updatedAt = System.currentTimeMillis(),
                     color = currentState.color,
                     isPinned = currentState.isPinned,
+                    hasCheckboxes = currentState.hasCheckboxes,
+                    checklist = currentState.checklist,
                     status = currentState.status
                 )
                 addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -281,6 +350,8 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
                             status = NoteStatus.ARCHIVED
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })

@@ -117,6 +117,8 @@ fun AddNoteScreen(
     var isUnderlined by remember { mutableStateOf(false) }
 
     val focusRequester = remember { FocusRequester() }
+    val checklistFocusRequesters = remember { androidx.compose.runtime.mutableStateMapOf<Int, FocusRequester>() }
+    var previousChecklistSize by remember { mutableStateOf(0) }
 
     LaunchedEffect(noteId) {
         viewModel.reset()
@@ -318,32 +320,114 @@ fun AddNoteScreen(
                 )
             )
 
+            if (uiState.hasCheckboxes) {
+                val items = uiState.checklist
+                
+                LaunchedEffect(items.size) {
+                    if (items.size > previousChecklistSize && previousChecklistSize > 0) {
+                        // Focus the newly added item
+                        val newIndex = items.size - 1
+                        checklistFocusRequesters[newIndex]?.requestFocus()
+                    }
+                    previousChecklistSize = items.size
+                }
+
+                items.forEachIndexed { index, item ->
+                    val isChecked = item.isChecked
+                    val text = item.text
+                    
+                    val itemFocusRequester = checklistFocusRequesters.getOrPut(index) { FocusRequester() }
+                    
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Checkbox(
+                            checked = isChecked,
+                            onCheckedChange = { checked ->
+                                viewModel.updateChecklistItem(index, text, checked)
+                            },
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = text,
+                            onValueChange = { newText ->
+                                viewModel.updateChecklistItem(index, newText, isChecked)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 4.dp, top = 14.dp)
+                                .focusRequester(itemFocusRequester),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onNext = {
+                                    viewModel.addChecklistItem()
+                                }
+                            ),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = androidx.compose.ui.unit.TextUnit(
+                                    MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
+                                    MaterialTheme.typography.bodyLarge.fontSize.type
+                                ),
+                                fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+                                fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+                                textDecoration = if (isChecked) androidx.compose.ui.text.style.TextDecoration.LineThrough 
+                                                 else if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline 
+                                                 else androidx.compose.ui.text.style.TextDecoration.None,
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
+                        )
+                        IconButton(
+                            onClick = { viewModel.removeChecklistItem(index) },
+                            modifier = Modifier.padding(top = 2.dp)
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Remove item")
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.addChecklistItem() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("List item", modifier = Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            
             TextField(
                 value = uiState.content,
-                onValueChange = { viewModel.updateContent(it) },
-                placeholder = { 
-                    Text(
-                        stringResource(R.string.note_hint),
-                        style = MaterialTheme.typography.bodyLarge
-                    ) 
-                },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = androidx.compose.ui.unit.TextUnit(
-                        MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
-                        MaterialTheme.typography.bodyLarge.fontSize.type
+                    onValueChange = { viewModel.updateContent(it) },
+                    placeholder = { 
+                        Text(
+                            stringResource(R.string.note_hint),
+                            style = MaterialTheme.typography.bodyLarge
+                        ) 
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = androidx.compose.ui.unit.TextUnit(
+                            MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
+                            MaterialTheme.typography.bodyLarge.fontSize.type
+                        ),
+                        fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+                        fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+                        textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
                     ),
-                    fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-                    fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
-                    textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
-                ),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
                 )
-            )
             
             if (uiState.selectedLabels.isNotEmpty()) {
                 FlowRow(
@@ -468,9 +552,12 @@ fun AddNoteScreen(
                     modifier = Modifier.clickable { showAttachmentSheet = false }
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.action_checkboxes)) },
+                    headlineContent = { Text(if (uiState.hasCheckboxes) stringResource(R.string.action_checkboxes) else stringResource(R.string.action_checkboxes)) },
                     leadingContent = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        viewModel.toggleCheckboxes()
+                    }
                 )
             }
         }

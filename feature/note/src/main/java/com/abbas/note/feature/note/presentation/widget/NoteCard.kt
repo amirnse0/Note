@@ -32,9 +32,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.LaunchedEffect
-import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichText
 import com.abbas.note.core.ui.DateTimeUiText
 import com.abbas.note.feature.note.item.NoteItem
 
@@ -193,13 +190,16 @@ fun NoteListCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            val richTextState = rememberRichTextState()
-            LaunchedEffect(note.content) {
-                richTextState.setHtml(note.content)
+            val plainText = androidx.compose.runtime.remember(note.content) {
+                android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
+                    .toString()
+                    .replace("- [ ] ", "- ")
+                    .replace("- [x] ", "- ")
+                    .trimEnd()
             }
 
-            RichText(
-                state = richTextState,
+            Text(
+                text = plainText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -244,13 +244,16 @@ fun NoteGridCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            val richTextState = rememberRichTextState()
-            LaunchedEffect(note.content) {
-                richTextState.setHtml(note.content)
+            val plainText = androidx.compose.runtime.remember(note.content) {
+                android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
+                    .toString()
+                    .replace("- [ ] ", "- ")
+                    .replace("- [x] ", "- ")
+                    .trimEnd()
             }
 
-            RichText(
-                state = richTextState,
+            Text(
+                text = plainText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 6,

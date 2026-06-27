@@ -1,5 +1,6 @@
 package com.abbas.note.feature.note.presentation.screen
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatClear
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
@@ -68,6 +70,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -89,6 +92,11 @@ import com.abbas.note.feature.note.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.toArgb
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -111,12 +119,17 @@ fun AddNoteScreen(
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
-    var fontSizeMultiplier by remember { mutableStateOf(1f) }
-    var isBold by remember { mutableStateOf(false) }
-    var isItalic by remember { mutableStateOf(false) }
-    var isUnderlined by remember { mutableStateOf(false) }
+    val richTextState = rememberRichTextState()
+    
+    // Set html when navigating to existing note
+    LaunchedEffect(uiState.content) {
+        if (uiState.content.isNotEmpty() && uiState.content != richTextState.toHtml()) {
+            richTextState.setHtml(uiState.content)
+        }
+    }
 
     val focusRequester = remember { FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val checklistFocusRequesters = remember { androidx.compose.runtime.mutableStateMapOf<Int, FocusRequester>() }
     var previousChecklistSize by remember { mutableStateOf(0) }
 
@@ -133,6 +146,7 @@ fun AddNoteScreen(
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
     val handleSaveAndExit = {
+        viewModel.updateContent(richTextState.toHtml())
         when (viewModel.saveNote()) {
             SaveResult.SAVED -> onShowSnackbar("Note saved")
             SaveResult.UNCHANGED -> { /* nothing */ }
@@ -163,7 +177,7 @@ fun AddNoteScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding(),
         containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.background else Color(uiState.color),
         topBar = {
             TopAppBar(
@@ -222,7 +236,6 @@ fun AddNoteScreen(
         bottomBar = {
             BottomAppBar(
                 containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.surface else Color(uiState.color),
-                contentPadding = WindowInsets.ime.asPaddingValues() // Adjust for keyboard
             ) {
                 if (showFontTape) {
                     // Formatting tape
@@ -233,27 +246,40 @@ fun AddNoteScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val h1FontSize = androidx.compose.ui.unit.TextUnit(MaterialTheme.typography.headlineMedium.fontSize.value * 1.5f, MaterialTheme.typography.headlineMedium.fontSize.type)
+                        val h2FontSize = androidx.compose.ui.unit.TextUnit(MaterialTheme.typography.headlineMedium.fontSize.value * 1.25f, MaterialTheme.typography.headlineMedium.fontSize.type)
+                        val currentSpanStyle = richTextState.currentSpanStyle
+                        val isH1 = currentSpanStyle.fontSize.value >= h1FontSize.value * 0.99f && currentSpanStyle.fontSize.value <= h1FontSize.value * 1.01f && currentSpanStyle.fontSize.type == h1FontSize.type
+                        val isH2 = currentSpanStyle.fontSize.value >= h2FontSize.value * 0.99f && currentSpanStyle.fontSize.value <= h2FontSize.value * 1.01f && currentSpanStyle.fontSize.type == h2FontSize.type
+                        val isNormal = !isH1 && !isH2
+                        
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { fontSizeMultiplier = 1.5f }) {
-                                Text("H1", fontWeight = FontWeight.Bold, color = if (fontSizeMultiplier == 1.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontSize = h1FontSize)) }) {
+                                Text("H1", fontWeight = FontWeight.Bold, color = if (isH1) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { fontSizeMultiplier = 1.25f }) {
-                                Text("H2", fontWeight = FontWeight.Bold, color = if (fontSizeMultiplier == 1.25f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontSize = h2FontSize)) }) {
+                                Text("H2", fontWeight = FontWeight.Bold, color = if (isH2) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { fontSizeMultiplier = 1f }) {
-                                Text("Aa", color = if (fontSizeMultiplier == 1f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            TextButton(onClick = { 
+                                richTextState.clearSpanStyleWithWordSelection() 
+                            }) {
+                                Text("Normal", color = if (isNormal) Color.Black else Color.Gray)
                             }
                             
                             Text("|", modifier = Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             
-                            IconButton(onClick = { isBold = !isBold }) {
-                                Icon(Icons.Default.FormatBold, contentDescription = "Bold", tint = if (isBold) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            val isBold = currentSpanStyle.fontWeight?.weight?.let { it >= 700 } ?: false
+                            val isItalic = currentSpanStyle.fontStyle == FontStyle.Italic
+                            val isUnderlined = currentSpanStyle.textDecoration?.contains(TextDecoration.Underline) == true
+                            
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontWeight = FontWeight.Bold)) }) {
+                                Icon(Icons.Default.FormatBold, contentDescription = "Bold", tint = if (isBold) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { isItalic = !isItalic }) {
-                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic", tint = if (isItalic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontStyle = FontStyle.Italic)) }) {
+                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic", tint = if (isItalic) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { isUnderlined = !isUnderlined }) {
-                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline", tint = if (isUnderlined) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(textDecoration = TextDecoration.Underline)) }) {
+                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline", tint = if (isUnderlined) Color.Black else Color.Gray)
                             }
                         }
                         IconButton(onClick = { showFontTape = false }) {
@@ -303,14 +329,12 @@ fun AddNoteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
-                textStyle = MaterialTheme.typography.headlineMedium.copy(
-                    fontSize = androidx.compose.ui.unit.TextUnit(
-                        MaterialTheme.typography.headlineMedium.fontSize.value * fontSizeMultiplier,
-                        MaterialTheme.typography.headlineMedium.fontSize.type
-                    ),
-                    fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-                    fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
-                    textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
+                textStyle = MaterialTheme.typography.headlineMedium,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
                 ),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
@@ -369,14 +393,7 @@ fun AddNoteScreen(
                                 }
                             ),
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = androidx.compose.ui.unit.TextUnit(
-                                    MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
-                                    MaterialTheme.typography.bodyLarge.fontSize.type
-                                ),
-                                fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-                                fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
                                 textDecoration = if (isChecked) androidx.compose.ui.text.style.TextDecoration.LineThrough 
-                                                 else if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline 
                                                  else androidx.compose.ui.text.style.TextDecoration.None,
                                 color = MaterialTheme.colorScheme.onSurface
                             ),
@@ -402,32 +419,27 @@ fun AddNoteScreen(
                 }
             }
             
-            TextField(
-                value = uiState.content,
-                    onValueChange = { viewModel.updateContent(it) },
-                    placeholder = { 
-                        Text(
-                            stringResource(R.string.note_hint),
-                            style = MaterialTheme.typography.bodyLarge
-                        ) 
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = androidx.compose.ui.unit.TextUnit(
-                            MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
-                            MaterialTheme.typography.bodyLarge.fontSize.type
-                        ),
-                        fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-                        fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
-                        textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
-                    ),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    )
+            RichTextEditor(
+                state = richTextState,
+                placeholder = { 
+                    Text(
+                        stringResource(R.string.note_hint),
+                        style = MaterialTheme.typography.bodyLarge
+                    ) 
+                },
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                textStyle = MaterialTheme.typography.bodyLarge,
+                colors = com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults.richTextEditorColors(
+                    containerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = MaterialTheme.colorScheme.primary
                 )
+            )
+            
+            LaunchedEffect(richTextState.annotatedString) {
+                viewModel.updateContent(richTextState.toHtml())
+            }
             
             if (uiState.selectedLabels.isNotEmpty()) {
                 FlowRow(
@@ -556,7 +568,8 @@ fun AddNoteScreen(
                     leadingContent = { Icon(Icons.Default.CheckBox, contentDescription = null) },
                     modifier = Modifier.clickable { 
                         showAttachmentSheet = false
-                        viewModel.toggleCheckboxes()
+                        val plainText = richTextState.annotatedString.text
+                        viewModel.toggleCheckboxes(plainText)
                     }
                 )
             }

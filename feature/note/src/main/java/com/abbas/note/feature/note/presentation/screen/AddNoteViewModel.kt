@@ -136,15 +136,16 @@ class AddNoteViewModel @Inject constructor(
         _uiState.update { it.copy(content = content) }
     }
 
-    fun toggleCheckboxes() {
+    fun toggleCheckboxes(rawText: String = "") {
         _uiState.update { state ->
             val newHasCheckboxes = !state.hasCheckboxes
             if (newHasCheckboxes) {
                 // Convert text to checklist
-                val newChecklist = if (state.content.isBlank()) {
+                val textToSplit = if (rawText.isNotEmpty()) rawText else state.content
+                val newChecklist = if (textToSplit.isBlank()) {
                     listOf(ChecklistItem("", false))
                 } else {
-                    state.content.split("\n").map { line ->
+                    textToSplit.split("\n").map { line ->
                         val trimmed = line.trimStart()
                         val isChecked = trimmed.startsWith("- [x]")
                         val text = trimmed.removePrefix("- [x] ").removePrefix("- [ ] ")
@@ -154,13 +155,13 @@ class AddNoteViewModel @Inject constructor(
                 state.copy(hasCheckboxes = true, checklist = newChecklist, content = "")
             } else {
                 // Convert checklist to text and prepend to existing content
-                val convertedChecklist = state.checklist.joinToString("\n") { it.text }
+                val convertedChecklistHtml = state.checklist.joinToString("") { "<p>${it.text}</p>" }
                 val combinedContent = if (state.content.isNotBlank()) {
-                    if (convertedChecklist.isNotBlank()) "$convertedChecklist\n\n${state.content}" else state.content
+                    if (convertedChecklistHtml.isNotBlank()) "$convertedChecklistHtml${state.content}" else state.content
                 } else {
-                    convertedChecklist
+                    convertedChecklistHtml
                 }
-                state.copy(hasCheckboxes = false, content = combinedContent.trim(), checklist = emptyList())
+                state.copy(hasCheckboxes = false, content = combinedContent, checklist = emptyList())
             }
         }
     }

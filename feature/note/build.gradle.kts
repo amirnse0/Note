@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.androidx.compose.material.iconsExtended)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.foundation)
+    implementation(libs.richeditor.compose)
     
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

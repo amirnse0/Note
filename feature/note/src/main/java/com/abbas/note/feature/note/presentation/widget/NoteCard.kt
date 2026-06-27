@@ -32,6 +32,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material3.RichText
 import com.abbas.note.core.ui.DateTimeUiText
 import com.abbas.note.feature.note.item.NoteItem
 
@@ -190,8 +193,13 @@ fun NoteListCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = note.content,
+            val richTextState = rememberRichTextState()
+            LaunchedEffect(note.content) {
+                richTextState.setHtml(note.content)
+            }
+
+            RichText(
+                state = richTextState,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -236,8 +244,13 @@ fun NoteGridCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = note.content,
+            val richTextState = rememberRichTextState()
+            LaunchedEffect(note.content) {
+                richTextState.setHtml(note.content)
+            }
+
+            RichText(
+                state = richTextState,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 6,

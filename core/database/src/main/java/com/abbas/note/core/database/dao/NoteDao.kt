@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.abbas.note.core.database.model.NoteEntity
 import com.abbas.note.core.database.model.NoteLabelCrossRef
+import com.abbas.note.core.database.model.NoteWithPhotos
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -22,22 +23,26 @@ interface NoteDao {
     @Update
     suspend fun updateNote(note: NoteEntity): Int
 
+    @Transaction
     @Query("SELECT * FROM note WHERE folder_id = :folderId")
-    fun getNotesInFolder(folderId: Long): Flow<List<NoteEntity>>
+    fun getNotesInFolder(folderId: Long): Flow<List<NoteWithPhotos>>
 
+    @Transaction
     @Query("""
         SELECT note.* FROM note 
         INNER JOIN note_label_cross_ref 
         ON note.id = note_label_cross_ref.note_id 
         WHERE note_label_cross_ref.label_id = :labelId
     """)
-    fun getNotesByLabel(labelId: Long): Flow<List<NoteEntity>>
+    fun getNotesByLabel(labelId: Long): Flow<List<NoteWithPhotos>>
 
+    @Transaction
     @Query("SELECT * FROM note WHERE id = :id")
-    suspend fun getNoteById(id: Long): NoteEntity?
+    suspend fun getNoteById(id: Long): NoteWithPhotos?
 
+    @Transaction
     @Query("SELECT * FROM note ORDER BY id DESC")
-    fun getAllNotes(): Flow<List<NoteEntity>>
+    fun getAllNotes(): Flow<List<NoteWithPhotos>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertNoteLabelCrossRef(crossRef: NoteLabelCrossRef)
@@ -67,12 +72,13 @@ interface NoteDao {
         addLabelsToNote(note.id, labelIds)
     }
 
+    @Transaction
     @Query("""
         SELECT note.* FROM note 
         JOIN note_fts ON note.id = note_fts.rowid 
         WHERE note_fts MATCH :searchQuery
     """)
-    fun searchNotes(searchQuery: String): Flow<List<NoteEntity>>
+    fun searchNotes(searchQuery: String): Flow<List<NoteWithPhotos>>
 
     @Query("SELECT * FROM note_label_cross_ref")
     fun getAllNoteLabelCrossRefs(): Flow<List<NoteLabelCrossRef>>

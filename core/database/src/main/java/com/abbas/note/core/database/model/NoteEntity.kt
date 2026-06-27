@@ -43,6 +43,7 @@ fun NoteEntity.asExternalModel() = Note(
     isPinned = isPinned,
     hasCheckboxes = hasCheckboxes,
     checklist = checklist,
+    photos = emptyList(), // Photos are populated via NoteWithPhotos
     status = NoteStatus.valueOf(status),
     folderId = folderId
 )

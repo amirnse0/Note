@@ -75,6 +75,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import java.io.File
+import coil.compose.AsyncImage
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,9 +127,9 @@ fun AddNoteScreen(
     var showFontTape by remember { mutableStateOf(false) }
     val richTextState = rememberRichTextState()
     
-    // Set html when navigating to existing note
+    // Set html when navigating to existing note or clearing
     LaunchedEffect(uiState.content) {
-        if (uiState.content.isNotEmpty() && uiState.content != richTextState.toHtml()) {
+        if (uiState.content != richTextState.toHtml()) {
             richTextState.setHtml(uiState.content)
         }
     }
@@ -141,6 +147,18 @@ fun AddNoteScreen(
             viewModel.preSelectLabelByName(defaultLabelName)
         }
         focusRequester.requestFocus()
+    }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var currentPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            currentPhotoUri?.let { uri ->
+                viewModel.addPhoto(uri.toString())
+            }
+        }
     }
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -344,6 +362,34 @@ fun AddNoteScreen(
                 )
             )
 
+            if (uiState.photos.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(uiState.photos) { photo ->
+                        Box(modifier = Modifier.size(120.dp)) {
+                            AsyncImage(
+                                model = photo.path,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                            )
+                            IconButton(
+                                onClick = { viewModel.removePhoto(photo) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(24.dp)
+                                    .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = "Remove photo", tint = Color.White, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                }
+            }
+
             if (uiState.hasCheckboxes) {
                 val items = uiState.checklist
                 
@@ -501,7 +547,6 @@ fun AddNoteScreen(
                         }
                     }
                 )
-                val context = androidx.compose.ui.platform.LocalContext.current
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_send)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
@@ -546,7 +591,13 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_take_photo)) },
                     leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        val photoFile = File.createTempFile("photo_", ".jpg", context.filesDir)
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                        currentPhotoUri = uri
+                        cameraLauncher.launch(uri)
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_add_image)) },

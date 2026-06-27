@@ -14,6 +14,8 @@ import com.abbas.note.core.database.model.LabelFtsEntity
 import com.abbas.note.core.database.model.NoteEntity
 import com.abbas.note.core.database.model.NoteFtsEntity
 import com.abbas.note.core.database.model.NoteLabelCrossRef
+import com.abbas.note.core.database.model.PhotoEntity
+import com.abbas.note.core.database.dao.PhotoDao
 import com.abbas.note.core.database.util.ChecklistConverter
 
 import androidx.room.migration.Migration
@@ -37,6 +39,20 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS `photo` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `note_id` INTEGER NOT NULL,
+                `path` TEXT NOT NULL,
+                FOREIGN KEY(`note_id`) REFERENCES `note`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+        """)
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_photo_note_id` ON `photo` (`note_id`)")
+    }
+}
+
 @Database(
     entities = [
         NoteEntity::class,
@@ -44,9 +60,10 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         LabelEntity::class,
         NoteLabelCrossRef::class,
         NoteFtsEntity::class,
-        LabelFtsEntity::class
+        LabelFtsEntity::class,
+        PhotoEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(ChecklistConverter::class)
@@ -55,6 +72,7 @@ abstract class NoteDatabase : RoomDatabase() {
     abstract val noteDao: NoteDao
     abstract val folderDao: FolderDao
     abstract val labelDao: LabelDao
+    abstract val photoDao: PhotoDao
 
     companion object {
         @Volatile
@@ -67,7 +85,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "notebook_db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
 
                 INSTANCE = instance

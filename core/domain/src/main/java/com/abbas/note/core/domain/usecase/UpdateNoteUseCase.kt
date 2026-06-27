@@ -5,9 +5,11 @@ import com.abbas.note.core.model.Note
 import javax.inject.Inject
 
 class UpdateNoteUseCase @Inject constructor(
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val storePhotosUseCase: StorePhotosUseCase
 ) {
     suspend operator fun invoke(note: Note, labelIds: List<Int> = emptyList()) {
         noteRepository.updateNoteWithLabels(note, labelIds)
+        storePhotosUseCase(note.id, note.photos)
     }
 }

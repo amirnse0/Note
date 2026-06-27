@@ -22,8 +22,8 @@ internal class NoteDaoTest : DatabaseTest() {
         val retrievedNote = noteDao.getNoteById(generatedNoteId)
 
         assertNotNull("The retrieved note should not be null", retrievedNote)
-        assertEquals(FAKE_NOTE.title, retrievedNote?.title)
-        assertEquals(FAKE_NOTE.content, retrievedNote?.content)
+        assertEquals(FAKE_NOTE.title, retrievedNote?.note?.title)
+        assertEquals(FAKE_NOTE.content, retrievedNote?.note?.content)
     }
 
     @Test
@@ -46,7 +46,7 @@ internal class NoteDaoTest : DatabaseTest() {
             assertNotEquals("The retrieved note should not be null", retrievedNotes.size, 0)
             assertTrue(
                 "There is no note inserted with label",
-                retrievedNotes.any { it.title == FAKE_NOTE.title })
+                retrievedNotes.any { it.note.title == FAKE_NOTE.title })
         }
     }
 
@@ -68,7 +68,7 @@ internal class NoteDaoTest : DatabaseTest() {
             assertNotEquals("The retrieved note should not be null", retrievedNotes.size, 0)
             assertTrue(
                 "There is no note inserted with label",
-                retrievedNotes.any { it.title == FAKE_NOTE.title })
+                retrievedNotes.any { it.note.title == FAKE_NOTE.title })
         }
     }
 
@@ -83,8 +83,8 @@ internal class NoteDaoTest : DatabaseTest() {
 
         val notes = noteDao.getAllNotes().first()
         assertEquals("There is more or less than 1 notes in db", 1, notes.size)
-        assertFalse("Item Note 2 was not deleted", notes.any { it.title == note1.title })
-        assertTrue("Item Note 1 was deleted", notes.any { it.title == note2.title })
+        assertFalse("Item Note 2 was not deleted", notes.any { it.note.title == note1.title })
+        assertTrue("Item Note 1 was deleted", notes.any { it.note.title == note2.title })
     }
 
     @Test
@@ -96,7 +96,7 @@ internal class NoteDaoTest : DatabaseTest() {
 
         val notes = noteDao.getAllNotes().first()
 
-        assertTrue("Note not updated", notes.any { updatedNote.title == it.title })
+        assertTrue("Note not updated", notes.any { updatedNote.title == it.note.title })
     }
 
     @Test
@@ -131,7 +131,7 @@ internal class NoteDaoTest : DatabaseTest() {
         noteDao.insertNote(FAKE_NOTE.copy(title = "Note 2"))
         val retrievedNote = noteDao.getNoteById(mainNoteId)
 
-        assertEquals("Retrieved Note differ from the main one", FAKE_NOTE.title, retrievedNote?.title)
+        assertEquals("Retrieved Note differ from the main one", FAKE_NOTE.title, retrievedNote?.note?.title)
     }
 
     @Test
@@ -146,7 +146,7 @@ internal class NoteDaoTest : DatabaseTest() {
         for (title in listOf("Note 1", "Note 2")) {
             assertTrue(
                 "Note with title $title not found in folder",
-                notes.any { title == it.title })
+                notes.any { title == it.note.title })
         }
     }
 
@@ -168,7 +168,7 @@ internal class NoteDaoTest : DatabaseTest() {
         val searchResults = noteDao.searchNotes("apples").first()
 
         assertEquals("Only one note should match the search query", 1, searchResults.size)
-        assertEquals("The matching note should be the grocery list", targetNote.title, searchResults.first().title)
+        assertEquals("The matching note should be the grocery list", targetNote.title, searchResults.first().note.title)
     }
 
     @Test
@@ -187,15 +187,15 @@ internal class NoteDaoTest : DatabaseTest() {
 
         val retrievedNote = noteDao.getNoteById(noteId)
         assertNotNull(retrievedNote)
-        assertEquals("Updated Title", retrievedNote?.title)
-        assertEquals("Updated Content", retrievedNote?.content)
+        assertEquals("Updated Title", retrievedNote?.note?.title)
+        assertEquals("Updated Content", retrievedNote?.note?.content)
 
         val label1Notes = noteDao.getNotesByLabel(labelId1).first()
         val label2Notes = noteDao.getNotesByLabel(labelId2).first()
         val label3Notes = noteDao.getNotesByLabel(labelId3).first()
 
-        assertFalse("Note should be removed from label1", label1Notes.any { it.id == noteId })
-        assertTrue("Note should be associated with label2", label2Notes.any { it.id == noteId })
-        assertTrue("Note should be associated with label3", label3Notes.any { it.id == noteId })
+        assertFalse("Note should be removed from label1", label1Notes.any { it.note.id == noteId })
+        assertTrue("Note should be associated with label2", label2Notes.any { it.note.id == noteId })
+        assertTrue("Note should be associated with label3", label3Notes.any { it.note.id == noteId })
     }
 }

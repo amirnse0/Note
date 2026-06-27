@@ -11,6 +11,7 @@ data class Note(
     val isPinned: Boolean = false,
     val hasCheckboxes: Boolean = false,
     val checklist: List<ChecklistItem> = emptyList(),
+    val photos: List<Photo> = emptyList(),
     val status: NoteStatus = NoteStatus.NORMAL,
     val folderId: Long = -1
 )

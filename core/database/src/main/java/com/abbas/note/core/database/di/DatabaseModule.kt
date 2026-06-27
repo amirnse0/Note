@@ -5,6 +5,7 @@ import com.abbas.note.core.database.NoteDatabase
 import com.abbas.note.core.database.dao.FolderDao
 import com.abbas.note.core.database.dao.LabelDao
 import com.abbas.note.core.database.dao.NoteDao
+import com.abbas.note.core.database.dao.PhotoDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,4 +30,7 @@ object DatabaseModule {
 
     @Provides
     fun providesLabelDao(noteDatabase: NoteDatabase): LabelDao = noteDatabase.labelDao
+
+    @Provides
+    fun providesPhotoDao(noteDatabase: NoteDatabase): PhotoDao = noteDatabase.photoDao
 }

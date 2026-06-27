@@ -13,6 +13,7 @@ data class NoteItem(
     val updatedAt: DateTimeUiText,
     val color: Int,
     val showContent: Boolean = true,
+    val isPinned: Boolean = false,
     val status: NoteStatus = NoteStatus.NORMAL,
     val folderId: Long = -1
 )
@@ -25,6 +26,7 @@ fun Note.asUiModel() = NoteItem(
     updatedAt = updatedAt.toSmartDateTime(),
     color = color,
     showContent = showContent,
+    isPinned = isPinned,
     status = status,
     folderId = folderId
 )

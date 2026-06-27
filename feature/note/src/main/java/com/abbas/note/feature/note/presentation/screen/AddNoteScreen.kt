@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Add
@@ -170,8 +171,11 @@ fun AddNoteScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* Pin */ }) {
-                        Icon(Icons.Outlined.PushPin, contentDescription = stringResource(R.string.pin_note))
+                    IconButton(onClick = { viewModel.togglePin() }) {
+                        Icon(
+                            if (uiState.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            contentDescription = stringResource(R.string.pin_note)
+                        )
                     }
                     IconButton(onClick = { /* Alarm */ }) {
                         Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))

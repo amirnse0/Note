@@ -8,6 +8,7 @@ data class Note(
     val updatedAt: Long,
     val color: Int,
     val showContent: Boolean = true,
+    val isPinned: Boolean = false,
     val status: NoteStatus = NoteStatus.NORMAL,
     val folderId: Long = -1
 )

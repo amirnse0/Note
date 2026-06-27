@@ -111,6 +111,10 @@ fun AddNoteScreen(
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
+    var fontSizeMultiplier by remember { mutableStateOf(1f) }
+    var isBold by remember { mutableStateOf(false) }
+    var isItalic by remember { mutableStateOf(false) }
+    var isUnderlined by remember { mutableStateOf(false) }
 
     val focusRequester = remember { FocusRequester() }
 
@@ -228,26 +232,26 @@ fun AddNoteScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { /* H1 */ }) {
-                                Text("H1", fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { fontSizeMultiplier = 1.5f }) {
+                                Text("H1", fontWeight = FontWeight.Bold, color = if (fontSizeMultiplier == 1.5f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
-                            IconButton(onClick = { /* H2 */ }) {
-                                Text("H2", fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { fontSizeMultiplier = 1.25f }) {
+                                Text("H2", fontWeight = FontWeight.Bold, color = if (fontSizeMultiplier == 1.25f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
-                            IconButton(onClick = { /* Aa */ }) {
-                                Text("Aa")
+                            IconButton(onClick = { fontSizeMultiplier = 1f }) {
+                                Text("Aa", color = if (fontSizeMultiplier == 1f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
                             
                             Text("|", modifier = Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             
-                            IconButton(onClick = { /* Bold */ }) {
-                                Icon(Icons.Default.FormatBold, contentDescription = "Bold")
+                            IconButton(onClick = { isBold = !isBold }) {
+                                Icon(Icons.Default.FormatBold, contentDescription = "Bold", tint = if (isBold) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
-                            IconButton(onClick = { /* Italic */ }) {
-                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic")
+                            IconButton(onClick = { isItalic = !isItalic }) {
+                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic", tint = if (isItalic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
-                            IconButton(onClick = { /* Underline */ }) {
-                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline")
+                            IconButton(onClick = { isUnderlined = !isUnderlined }) {
+                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline", tint = if (isUnderlined) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                             }
                         }
                         IconButton(onClick = { showFontTape = false }) {
@@ -297,7 +301,15 @@ fun AddNoteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
-                textStyle = MaterialTheme.typography.headlineMedium,
+                textStyle = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = androidx.compose.ui.unit.TextUnit(
+                        MaterialTheme.typography.headlineMedium.fontSize.value * fontSizeMultiplier,
+                        MaterialTheme.typography.headlineMedium.fontSize.type
+                    ),
+                    fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+                    fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+                    textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
+                ),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -316,7 +328,15 @@ fun AddNoteScreen(
                     ) 
                 },
                 modifier = Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.bodyLarge,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = androidx.compose.ui.unit.TextUnit(
+                        MaterialTheme.typography.bodyLarge.fontSize.value * fontSizeMultiplier,
+                        MaterialTheme.typography.bodyLarge.fontSize.type
+                    ),
+                    fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+                    fontStyle = if (isItalic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+                    textDecoration = if (isUnderlined) androidx.compose.ui.text.style.TextDecoration.Underline else androidx.compose.ui.text.style.TextDecoration.None
+                ),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,

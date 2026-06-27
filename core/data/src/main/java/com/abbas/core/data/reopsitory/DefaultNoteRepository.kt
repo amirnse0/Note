@@ -23,10 +23,25 @@ class DefaultNoteRepository @Inject constructor(
     }
 
     override suspend fun deleteNote(note: Note) {
+        note.photos.forEach {
+            try {
+                val file = java.io.File(it.path)
+                if (file.exists()) file.delete()
+            } catch (e: Exception) {}
+        }
         noteDao.deleteNote(note.asEntityModel())
     }
 
     override suspend fun emptyTrash() {
+        val deletedNotes = noteDao.getDeletedNotes()
+        deletedNotes.forEach { noteWithPhotos ->
+            noteWithPhotos.photos.forEach { photo ->
+                try {
+                    val file = java.io.File(photo.path)
+                    if (file.exists()) file.delete()
+                } catch (e: Exception) {}
+            }
+        }
         noteDao.deleteAllDeletedNotes()
     }
 
@@ -49,6 +64,17 @@ class DefaultNoteRepository @Inject constructor(
     }
 
     override suspend fun storePhotos(noteId: Long, photos: List<com.abbas.note.core.model.Photo>) {
+        val existingPhotos = photoDao.getPhotosForNote(noteId)
+        val newPhotoPaths = photos.map { it.path }
+        val photosToDelete = existingPhotos.filter { it.path !in newPhotoPaths }
+        
+        photosToDelete.forEach {
+            try {
+                val file = java.io.File(it.path)
+                if (file.exists()) file.delete()
+            } catch (e: Exception) {}
+        }
+
         photoDao.deletePhotosForNote(noteId)
         if (photos.isNotEmpty()) {
             val photoEntities = photos.map { it.copy(noteId = noteId).asEntityModel() }

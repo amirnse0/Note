@@ -231,6 +231,21 @@ class AddNoteViewModel @Inject constructor(
             }
         }
     }
+    fun addPhotoFromUri(uri: android.net.Uri, context: android.content.Context) {
+        viewModelScope.launch {
+            try {
+                val file = java.io.File(context.filesDir, "photo_${System.currentTimeMillis()}.jpg")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                addPhoto(file.absolutePath)
+            } catch (e: Exception) {
+                // handle error
+            }
+        }
+    }
 
     fun createAndSelectLabel(name: String) {
         viewModelScope.launch {

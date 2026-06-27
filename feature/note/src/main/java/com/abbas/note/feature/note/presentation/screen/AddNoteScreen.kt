@@ -150,14 +150,22 @@ fun AddNoteScreen(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
-    var currentPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var currentPhotoFile by remember { mutableStateOf<java.io.File?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
         if (success) {
-            currentPhotoUri?.let { uri ->
-                viewModel.addPhoto(uri.toString())
+            currentPhotoFile?.let { file ->
+                viewModel.addPhoto(file.absolutePath)
             }
+        }
+    }
+    
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.addPhotoFromUri(uri, context)
         }
     }
 
@@ -370,7 +378,7 @@ fun AddNoteScreen(
                     items(uiState.photos) { photo ->
                         Box(modifier = Modifier.size(120.dp)) {
                             AsyncImage(
-                                model = photo.path,
+                                model = java.io.File(photo.path),
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
@@ -593,16 +601,19 @@ fun AddNoteScreen(
                     leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
                     modifier = Modifier.clickable { 
                         showAttachmentSheet = false
-                        val photoFile = File.createTempFile("photo_", ".jpg", context.filesDir)
-                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
-                        currentPhotoUri = uri
+                        val photoFile = java.io.File.createTempFile("photo_", ".jpg", context.filesDir)
+                        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                        currentPhotoFile = photoFile
                         cameraLauncher.launch(uri)
                     }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_add_image)) },
                     leadingContent = { Icon(Icons.Outlined.Image, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        galleryLauncher.launch("image/*")
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_drawing)) },

@@ -83,6 +83,10 @@ interface NoteDao {
     @Query("SELECT * FROM note_label_cross_ref")
     fun getAllNoteLabelCrossRefs(): Flow<List<NoteLabelCrossRef>>
 
+    @Transaction
+    @Query("SELECT * FROM note WHERE status = 'DELETED'")
+    suspend fun getDeletedNotes(): List<NoteWithPhotos>
+
     @Query("DELETE FROM note WHERE status = 'DELETED'")
     suspend fun deleteAllDeletedNotes()
 }

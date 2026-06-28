@@ -257,8 +257,10 @@ fun AddNoteScreen(
                             contentDescription = stringResource(R.string.pin_note)
                         )
                     }
-                    IconButton(onClick = { /* Alarm */ }) {
-                        Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
+                    if (com.abbas.note.core.common.FeatureFlags.IS_ALARM_ENABLED) {
+                        IconButton(onClick = { /* Alarm */ }) {
+                            Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
+                        }
                     }
                     if (uiState.status == NoteStatus.ARCHIVED) {
                         IconButton(onClick = {

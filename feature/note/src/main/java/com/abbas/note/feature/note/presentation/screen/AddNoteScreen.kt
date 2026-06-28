@@ -60,6 +60,13 @@ import com.abbas.note.core.model.NoteStatus
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -170,6 +177,31 @@ fun AddNoteScreen(
     }
 
     var showDrawingScreen by remember { mutableStateOf(false) }
+    
+    val audioRecorderHelper = remember { AudioRecorderHelper(context) }
+    var isRecording by remember { mutableStateOf(false) }
+    var currentlyPlayingVoice by remember { mutableStateOf<String?>(null) }
+    var isPlaybackPaused by remember { mutableStateOf(false) }
+    
+    var showConfirmRecordDialog by remember { mutableStateOf(false) }
+    var showNameVoiceDialog by remember { mutableStateOf(false) }
+    var isRecordingPaused by remember { mutableStateOf(false) }
+    var temporaryVoicePath by remember { mutableStateOf<String?>(null) }
+    var voiceNameInput by remember { mutableStateOf("") }
+    
+    val recordAudioPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            if (audioRecorderHelper.startRecording() != null) {
+                isRecording = true
+            } else {
+                onShowSnackbar("Failed to start recording")
+            }
+        } else {
+            onShowSnackbar("Microphone permission required")
+        }
+    }
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
@@ -394,6 +426,100 @@ fun AddNoteScreen(
                                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = "Remove photo", tint = Color.White, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.voices.isNotEmpty()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    uiState.voices.forEach { voice ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                .padding(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val isPlaying = currentlyPlayingVoice == voice.path
+                                IconButton(
+                                    onClick = {
+                                        if (isPlaying) {
+                                            if (isPlaybackPaused) {
+                                                audioRecorderHelper.resumePlaying()
+                                                isPlaybackPaused = false
+                                            } else {
+                                                audioRecorderHelper.pausePlaying()
+                                                isPlaybackPaused = true
+                                            }
+                                        } else {
+                                            currentlyPlayingVoice?.let { audioRecorderHelper.stopPlaying() }
+                                            currentlyPlayingVoice = voice.path
+                                            isPlaybackPaused = false
+                                            audioRecorderHelper.startPlaying(voice.path) {
+                                                currentlyPlayingVoice = null
+                                                isPlaybackPaused = false
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPlaying && !isPlaybackPaused) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        contentDescription = if (isPlaying && !isPlaybackPaused) "Pause playing" else "Play voice"
+                                    )
+                                }
+                                if (isPlaying) {
+                                    IconButton(
+                                        onClick = {
+                                            audioRecorderHelper.stopPlaying()
+                                            currentlyPlayingVoice = null
+                                            isPlaybackPaused = false
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Stop,
+                                            contentDescription = "Stop playing"
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = voice.name.ifBlank { "Voice Record" },
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                IconButton(onClick = {
+                                    if (isPlaying) {
+                                        audioRecorderHelper.stopPlaying()
+                                        currentlyPlayingVoice = null
+                                        isPlaybackPaused = false
+                                    }
+                                    viewModel.removeVoice(voice)
+                                }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Remove voice")
+                                }
+                            }
+                            
+                            if (currentlyPlayingVoice == voice.path) {
+                                var progress by remember { mutableStateOf(0f) }
+                                LaunchedEffect(currentlyPlayingVoice) {
+                                    while(currentlyPlayingVoice == voice.path) {
+                                        val duration = audioRecorderHelper.getPlayerDuration().toFloat()
+                                        val position = audioRecorderHelper.getPlayerPosition().toFloat()
+                                        if (duration > 0) {
+                                            progress = position / duration
+                                        }
+                                        kotlinx.coroutines.delay(100)
+                                    }
+                                }
+                                LinearProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
                             }
                         }
                     }
@@ -628,7 +754,10 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_recording)) },
                     leadingContent = { Icon(Icons.Default.Mic, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable {
+                        showAttachmentSheet = false
+                        showConfirmRecordDialog = true
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(if (uiState.hasCheckboxes) stringResource(R.string.action_checkboxes) else stringResource(R.string.action_checkboxes)) },
@@ -826,6 +955,149 @@ fun AddNoteScreen(
                     showDrawingScreen = false
                 }
             )
+        }
+    }
+
+    if (showConfirmRecordDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmRecordDialog = false },
+            title = { Text("Start Recording") },
+            text = { Text("Do you want to start recording a voice note now?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConfirmRecordDialog = false
+                    val permission = androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.RECORD_AUDIO
+                    )
+                    if (permission == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        if (audioRecorderHelper.startRecording() != null) {
+                            isRecording = true
+                            isRecordingPaused = false
+                        } else {
+                            onShowSnackbar("Failed to start recording")
+                        }
+                    } else {
+                        recordAudioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }
+                }) {
+                    Text("Start")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmRecordDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showNameVoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { 
+                showNameVoiceDialog = false
+                temporaryVoicePath?.let { java.io.File(it).delete() }
+                temporaryVoicePath = null
+            },
+            title = { Text("Name Voice Note") },
+            text = {
+                TextField(
+                    value = voiceNameInput,
+                    onValueChange = { voiceNameInput = it },
+                    placeholder = { Text("Enter a name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showNameVoiceDialog = false
+                    temporaryVoicePath?.let { path ->
+                        viewModel.addVoice(path, voiceNameInput)
+                    }
+                    temporaryVoicePath = null
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showNameVoiceDialog = false
+                    temporaryVoicePath?.let { java.io.File(it).delete() }
+                    temporaryVoicePath = null
+                }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (isRecording) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { /* disable dismiss */ },
+            properties = androidx.compose.ui.window.DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        Icons.Default.Mic,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp).padding(bottom = 8.dp),
+                        tint = if (isRecordingPaused) Color.Gray else MaterialTheme.colorScheme.primary
+                    )
+                    Text(if (isRecordingPaused) "Paused" else "Recording...", style = MaterialTheme.typography.titleLarge)
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        TextButton(onClick = {
+                            val file = audioRecorderHelper.stopRecording()
+                            if (file != null && file.exists()) {
+                                file.delete()
+                            }
+                            isRecording = false
+                            isRecordingPaused = false
+                        }) {
+                            Text("Cancel")
+                        }
+                        IconButton(onClick = {
+                            if (isRecordingPaused) {
+                                audioRecorderHelper.resumeRecording()
+                                isRecordingPaused = false
+                            } else {
+                                audioRecorderHelper.pauseRecording()
+                                isRecordingPaused = true
+                            }
+                        }) {
+                            Icon(
+                                if (isRecordingPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                contentDescription = if (isRecordingPaused) "Resume" else "Pause"
+                            )
+                        }
+                        Button(onClick = {
+                            val file = audioRecorderHelper.stopRecording()
+                            if (file != null) {
+                                temporaryVoicePath = file.absolutePath
+                                voiceNameInput = ""
+                                showNameVoiceDialog = true
+                            }
+                            isRecording = false
+                            isRecordingPaused = false
+                        }) {
+                            Text("Stop & Save")
+                        }
+                    }
+                }
+            }
         }
     }
 }

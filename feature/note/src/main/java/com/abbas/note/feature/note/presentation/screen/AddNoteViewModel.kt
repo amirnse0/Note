@@ -16,6 +16,7 @@ import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
 import com.abbas.note.core.model.ChecklistItem
 import com.abbas.note.core.model.Photo
+import com.abbas.note.core.model.Voice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +39,7 @@ data class AddNoteUiState(
     val hasCheckboxes: Boolean = false,
     val checklist: List<ChecklistItem> = emptyList(),
     val photos: List<Photo> = emptyList(),
+    val voices: List<Voice> = emptyList(),
     val status: NoteStatus = NoteStatus.NORMAL
 )
 
@@ -95,6 +97,7 @@ class AddNoteViewModel @Inject constructor(
                     hasCheckboxes = note.hasCheckboxes,
                     checklist = note.checklist,
                     photos = note.photos,
+                    voices = note.voices,
                     status = note.status
                 )
                 _uiState.update {
@@ -106,6 +109,7 @@ class AddNoteViewModel @Inject constructor(
                         hasCheckboxes = note.hasCheckboxes,
                         checklist = note.checklist,
                         photos = note.photos,
+                        voices = note.voices,
                         status = note.status
                     )
                 }
@@ -295,6 +299,7 @@ class AddNoteViewModel @Inject constructor(
                             hasCheckboxes = currentState.hasCheckboxes,
                             checklist = currentState.checklist,
                             photos = currentState.photos,
+                            voices = currentState.voices,
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -311,6 +316,7 @@ class AddNoteViewModel @Inject constructor(
                             hasCheckboxes = currentState.hasCheckboxes,
                             checklist = currentState.checklist,
                             photos = currentState.photos,
+                            voices = currentState.voices,
                             status = NoteStatus.NORMAL
                         )
                         val noteId = addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -364,6 +370,7 @@ class AddNoteViewModel @Inject constructor(
                     hasCheckboxes = currentState.hasCheckboxes,
                     checklist = currentState.checklist,
                     photos = currentState.photos,
+                    voices = currentState.voices,
                     status = currentState.status
                 )
                 addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -392,6 +399,7 @@ class AddNoteViewModel @Inject constructor(
                             hasCheckboxes = currentState.hasCheckboxes,
                             checklist = currentState.checklist,
                             photos = currentState.photos,
+                            voices = currentState.voices,
                             status = NoteStatus.ARCHIVED
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -452,6 +460,22 @@ class AddNoteViewModel @Inject constructor(
         _uiState.update { state ->
             val updatedPhotos = state.photos - photo
             state.copy(photos = updatedPhotos)
+        }
+        isSaved = false
+    }
+
+    fun addVoice(path: String, name: String) {
+        _uiState.update { state ->
+            val updatedVoices = state.voices + Voice(path = path, name = name)
+            state.copy(voices = updatedVoices)
+        }
+        isSaved = false
+    }
+
+    fun removeVoice(voice: Voice) {
+        _uiState.update { state ->
+            val updatedVoices = state.voices - voice
+            state.copy(voices = updatedVoices)
         }
         isSaved = false
     }

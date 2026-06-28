@@ -10,11 +10,17 @@ data class NoteWithPhotos(
         parentColumn = "id",
         entityColumn = "note_id"
     )
-    val photos: List<PhotoEntity>
+    val photos: List<PhotoEntity>,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "note_id"
+    )
+    val voices: List<VoiceEntity>
 )
 
 fun NoteWithPhotos.asExternalModel(): Note {
     return note.asExternalModel().copy(
-        photos = photos.map { it.asExternalModel() }
+        photos = photos.map { it.asExternalModel() },
+        voices = voices.map { it.asExternalModel() }
     )
 }

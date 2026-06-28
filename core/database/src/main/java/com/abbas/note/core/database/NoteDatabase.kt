@@ -16,6 +16,8 @@ import com.abbas.note.core.database.model.NoteFtsEntity
 import com.abbas.note.core.database.model.NoteLabelCrossRef
 import com.abbas.note.core.database.model.PhotoEntity
 import com.abbas.note.core.database.dao.PhotoDao
+import com.abbas.note.core.database.model.VoiceEntity
+import com.abbas.note.core.database.dao.VoiceDao
 import com.abbas.note.core.database.util.ChecklistConverter
 
 import androidx.room.migration.Migration
@@ -53,6 +55,26 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS `voice` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `note_id` INTEGER NOT NULL,
+                `path` TEXT NOT NULL,
+                FOREIGN KEY(`note_id`) REFERENCES `note`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+        """)
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_voice_note_id` ON `voice` (`note_id`)")
+    }
+}
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `voice` ADD COLUMN `name` TEXT NOT NULL DEFAULT ''")
+    }
+}
+
 @Database(
     entities = [
         NoteEntity::class,
@@ -61,9 +83,10 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         NoteLabelCrossRef::class,
         NoteFtsEntity::class,
         LabelFtsEntity::class,
-        PhotoEntity::class
+        PhotoEntity::class,
+        VoiceEntity::class
     ],
-    version = 5,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(ChecklistConverter::class)
@@ -73,6 +96,7 @@ abstract class NoteDatabase : RoomDatabase() {
     abstract val folderDao: FolderDao
     abstract val labelDao: LabelDao
     abstract val photoDao: PhotoDao
+    abstract val voiceDao: VoiceDao
 
     companion object {
         @Volatile
@@ -85,7 +109,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "notebook_db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
 
                 INSTANCE = instance

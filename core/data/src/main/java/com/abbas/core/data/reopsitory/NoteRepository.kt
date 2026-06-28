@@ -12,6 +12,7 @@ interface NoteRepository {
     suspend fun insertNoteWithLabels(note: Note, labelIds: List<Int>): Long
     suspend fun updateNoteWithLabels(note: Note, labelIds: List<Int>)
     suspend fun storePhotos(noteId: Long, photos: List<com.abbas.note.core.model.Photo>)
+    suspend fun storeVoices(noteId: Long, voices: List<com.abbas.note.core.model.Voice>)
     fun getAllNotes(): Flow<List<Note>>
     fun getNotesInFolder(folderId: Int): Flow<List<Note>>
     fun getNotesByLabel(labelId: Int): Flow<List<Note>>

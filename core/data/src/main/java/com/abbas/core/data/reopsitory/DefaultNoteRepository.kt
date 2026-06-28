@@ -2,7 +2,9 @@ package com.abbas.core.data.reopsitory
 
 import com.abbas.note.core.database.dao.NoteDao
 import com.abbas.note.core.database.dao.PhotoDao
+import com.abbas.note.core.database.dao.VoiceDao
 import com.abbas.note.core.database.model.PhotoEntity
+import com.abbas.note.core.database.model.VoiceEntity
 import com.abbas.note.core.database.model.asEntityModel
 import com.abbas.note.core.database.model.asExternalModel
 import com.abbas.note.core.model.Note
@@ -12,7 +14,8 @@ import javax.inject.Inject
 
 class DefaultNoteRepository @Inject constructor(
     private val noteDao: NoteDao,
-    private val photoDao: PhotoDao
+    private val photoDao: PhotoDao,
+    private val voiceDao: VoiceDao
 ): NoteRepository {
     override suspend fun insertNote(note: Note): Long {
         return noteDao.insertNote(note.asEntityModel())
@@ -29,6 +32,12 @@ class DefaultNoteRepository @Inject constructor(
                 if (file.exists()) file.delete()
             } catch (e: Exception) {}
         }
+        note.voices.forEach {
+            try {
+                val file = java.io.File(it.path)
+                if (file.exists()) file.delete()
+            } catch (e: Exception) {}
+        }
         noteDao.deleteNote(note.asEntityModel())
     }
 
@@ -38,6 +47,12 @@ class DefaultNoteRepository @Inject constructor(
             noteWithPhotos.photos.forEach { photo ->
                 try {
                     val file = java.io.File(photo.path)
+                    if (file.exists()) file.delete()
+                } catch (e: Exception) {}
+            }
+            noteWithPhotos.voices.forEach { voice ->
+                try {
+                    val file = java.io.File(voice.path)
                     if (file.exists()) file.delete()
                 } catch (e: Exception) {}
             }
@@ -79,6 +94,25 @@ class DefaultNoteRepository @Inject constructor(
         if (photos.isNotEmpty()) {
             val photoEntities = photos.map { it.copy(noteId = noteId).asEntityModel() }
             photoDao.insertPhotos(photoEntities)
+        }
+    }
+
+    override suspend fun storeVoices(noteId: Long, voices: List<com.abbas.note.core.model.Voice>) {
+        val existingVoices = voiceDao.getVoicesForNote(noteId)
+        val newVoicePaths = voices.map { it.path }
+        val voicesToDelete = existingVoices.filter { it.path !in newVoicePaths }
+        
+        voicesToDelete.forEach {
+            try {
+                val file = java.io.File(it.path)
+                if (file.exists()) file.delete()
+            } catch (e: Exception) {}
+        }
+
+        voiceDao.deleteVoicesForNote(noteId)
+        if (voices.isNotEmpty()) {
+            val voiceEntities = voices.map { it.copy(noteId = noteId).asEntityModel() }
+            voiceDao.insertVoices(voiceEntities)
         }
     }
 

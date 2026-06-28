@@ -33,4 +33,7 @@ object DatabaseModule {
 
     @Provides
     fun providesPhotoDao(noteDatabase: NoteDatabase): PhotoDao = noteDatabase.photoDao
+
+    @Provides
+    fun providesVoiceDao(noteDatabase: NoteDatabase): com.abbas.note.core.database.dao.VoiceDao = noteDatabase.voiceDao
 }

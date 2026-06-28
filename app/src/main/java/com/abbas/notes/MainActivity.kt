@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -291,7 +292,9 @@ class MainActivity : ComponentActivity() {
                         // Shared SnackbarHost — visible on all screens
                         androidx.compose.material3.SnackbarHost(
                             hostState = snackbarHostState,
-                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                            modifier = Modifier
+                                .align(androidx.compose.ui.Alignment.BottomCenter)
+                                .navigationBarsPadding()
                         )
                     }
                 }

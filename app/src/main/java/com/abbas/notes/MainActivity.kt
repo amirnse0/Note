@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.abbas.note.feature.note.item.LabelItem
 import com.abbas.note.feature.note.presentation.screen.ArchiveScreen
 import com.abbas.note.feature.note.presentation.screen.TrashScreen
@@ -294,7 +295,29 @@ class MainActivity : ComponentActivity() {
                             hostState = snackbarHostState,
                             modifier = Modifier
                                 .align(androidx.compose.ui.Alignment.BottomCenter)
-                                .navigationBarsPadding()
+                                .navigationBarsPadding(),
+                            snackbar = { snackbarData ->
+                                val dismissState = androidx.compose.material3.rememberSwipeToDismissBoxState(
+                                    confirmValueChange = { value ->
+                                        if (value != androidx.compose.material3.SwipeToDismissBoxValue.Settled) {
+                                            snackbarData.dismiss()
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    }
+                                )
+                                androidx.compose.material3.SwipeToDismissBox(
+                                    state = dismissState,
+                                    backgroundContent = {},
+                                    content = {
+                                        androidx.compose.material3.Snackbar(
+                                            snackbarData = snackbarData,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                        )
+                                    }
+                                )
+                            }
                         )
                     }
                 }

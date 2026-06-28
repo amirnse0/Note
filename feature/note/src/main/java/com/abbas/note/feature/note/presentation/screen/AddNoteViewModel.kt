@@ -276,6 +276,14 @@ class AddNoteViewModel @Inject constructor(
         initialNoteState = null
     }
 
+    private fun AddNoteUiState.hasActualContent(): Boolean {
+        return title.isNotBlank() || 
+               content.isNotBlank() || 
+               photos.isNotEmpty() || 
+               voices.isNotEmpty() || 
+               (hasCheckboxes && checklist.any { it.text.isNotBlank() })
+    }
+
     fun saveNote(): SaveResult {
         if (isSaved) return SaveResult.UNCHANGED
         val currentState = _uiState.value
@@ -287,7 +295,7 @@ class AddNoteViewModel @Inject constructor(
         }
 
         // Only save if there's actually some content or title
-        if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
+        if (currentState.hasActualContent()) {
             externalScope.launch {
                 try {
                     if (editingNoteId != null) {
@@ -358,7 +366,7 @@ class AddNoteViewModel @Inject constructor(
 
     fun makeCopy(): Boolean {
         val currentState = _uiState.value
-        if (currentState.title.isBlank() && currentState.content.isBlank()) return false
+        if (!currentState.hasActualContent()) return false
         
         externalScope.launch {
             try {
@@ -388,7 +396,7 @@ class AddNoteViewModel @Inject constructor(
         val currentState = _uiState.value
         val noteId = editingNoteId
         if (noteId == null) {
-            if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
+            if (currentState.hasActualContent()) {
                 externalScope.launch {
                     try {
                         val note = Note(

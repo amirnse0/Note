@@ -206,7 +206,9 @@ fun AddNoteScreen(
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
     val handleSaveAndExit = {
-        viewModel.updateContent(richTextState.toHtml())
+        val plainText = richTextState.annotatedString.text.trim()
+        val htmlContent = if (plainText.isEmpty()) "" else richTextState.toHtml()
+        viewModel.updateContent(htmlContent)
         when (viewModel.saveNote()) {
             SaveResult.SAVED -> onShowSnackbar("Note saved")
             SaveResult.UNCHANGED -> { /* nothing */ }
@@ -617,7 +619,9 @@ fun AddNoteScreen(
             )
             
             LaunchedEffect(richTextState.annotatedString) {
-                viewModel.updateContent(richTextState.toHtml())
+                val plainText = richTextState.annotatedString.text.trim()
+                val htmlContent = if (plainText.isEmpty()) "" else richTextState.toHtml()
+                viewModel.updateContent(htmlContent)
             }
             
             if (uiState.selectedLabels.isNotEmpty()) {

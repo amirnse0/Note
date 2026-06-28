@@ -95,7 +95,7 @@ class AddNoteE2ETest {
 
         // Retrieve original note's createdAt timestamp from database
         val originalCreatedAt = runBlocking {
-            database.noteDao.getAllNotes().first().first().createdAt
+            database.noteDao.getAllNotes().first().first().note.createdAt
         }
 
         // 3. Click the note to edit it
@@ -120,7 +120,7 @@ class AddNoteE2ETest {
         val updatedNote = runBlocking {
             database.noteDao.getAllNotes().first().first()
         }
-        assertEquals(originalCreatedAt, updatedNote.createdAt)
+        assertEquals(originalCreatedAt, updatedNote.note.createdAt)
     }
 
     @Test

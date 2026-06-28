@@ -169,6 +169,8 @@ fun AddNoteScreen(
         }
     }
 
+    var showDrawingScreen by remember { mutableStateOf(false) }
+
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
     val handleSaveAndExit = {
@@ -618,7 +620,10 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_drawing)) },
                     leadingContent = { Icon(Icons.Outlined.Brush, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        showDrawingScreen = true
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_recording)) },
@@ -803,6 +808,24 @@ fun AddNoteScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (showDrawingScreen) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showDrawingScreen = false },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            DrawingScreen(
+                onDismiss = { showDrawingScreen = false },
+                onSaveDrawing = { path ->
+                    viewModel.addPhoto(path)
+                    showDrawingScreen = false
+                }
+            )
         }
     }
 }

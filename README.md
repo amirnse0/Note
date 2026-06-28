@@ -16,6 +16,15 @@ Whether you need a simple scratchpad or a powerful organization tool, Notes App 
 - **Modern UI/UX:** Built with a clean, responsive interface inspired by modern design patterns (using Jetpack Compose).
 - **Offline First:** All your notes are saved locally so you can access and edit them without an internet connection.
 
+## Screenshots
+
+<div align="center">
+  <img src="screenshots/screenshot_1.png" width="200"/>
+  <img src="screenshots/screenshot_2.png" width="200"/>
+  <img src="screenshots/screenshot_3.png" width="200"/>
+  <img src="screenshots/screenshot_4.png" width="200"/>
+</div>
+
 ## Tech Stack
 
 This app is built using Modern Android Development (MAD) practices:

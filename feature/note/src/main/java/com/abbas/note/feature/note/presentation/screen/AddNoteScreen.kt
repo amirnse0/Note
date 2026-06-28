@@ -132,14 +132,7 @@ fun AddNoteScreen(
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
-    val richTextState = rememberRichTextState()
-    
-    // Set html when navigating to existing note or clearing
-    LaunchedEffect(uiState.content) {
-        if (uiState.content != richTextState.toHtml()) {
-            richTextState.setHtml(uiState.content)
-        }
-    }
+    val richTextState = viewModel.richTextState
 
     val focusRequester = remember { FocusRequester() }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current

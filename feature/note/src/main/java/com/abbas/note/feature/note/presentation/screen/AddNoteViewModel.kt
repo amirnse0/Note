@@ -17,6 +17,7 @@ import com.abbas.note.core.model.NoteStatus
 import com.abbas.note.core.model.ChecklistItem
 import com.abbas.note.core.model.Photo
 import com.abbas.note.core.model.Voice
+import com.mohamedrejeb.richeditor.model.RichTextState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -66,6 +67,8 @@ class AddNoteViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddNoteUiState())
     val uiState: StateFlow<AddNoteUiState> = _uiState.asStateFlow()
 
+    val richTextState = RichTextState()
+
     val allLabels: StateFlow<List<Label>> = getAllLabelsUseCase()
         .stateIn(
             scope = viewModelScope,
@@ -113,6 +116,7 @@ class AddNoteViewModel @Inject constructor(
                         status = note.status
                     )
                 }
+                richTextState.setHtml(note.content)
 
                 // Load selected labels
                 val refs = getAllNoteLabelCrossRefsUseCase().first()
@@ -268,6 +272,7 @@ class AddNoteViewModel @Inject constructor(
 
     fun reset() {
         _uiState.value = AddNoteUiState()
+        richTextState.clear()
         isSaved = false
         editingNoteId = null
         editingNoteCreatedAt = 0

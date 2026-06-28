@@ -573,7 +573,11 @@ fun AddNoteScreen(
                             ),
                             keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                                 onNext = {
-                                    viewModel.addChecklistItem()
+                                    if (index == items.size - 1) {
+                                        viewModel.addChecklistItem()
+                                    } else {
+                                        checklistFocusRequesters[index + 1]?.requestFocus()
+                                    }
                                 }
                             ),
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -591,16 +595,7 @@ fun AddNoteScreen(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.addChecklistItem() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("List item", modifier = Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+
             }
             
             RichTextEditor(

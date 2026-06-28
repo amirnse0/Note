@@ -151,8 +151,11 @@ class AddNoteViewModel @Inject constructor(
         _uiState.update { state ->
             val newHasCheckboxes = !state.hasCheckboxes
             if (newHasCheckboxes) {
-                // Convert text to checklist
-                val textToSplit = if (rawText.isNotEmpty()) rawText else state.content
+                val textToSplit = (if (rawText.isNotEmpty()) rawText else state.content)
+                    .replace("<br>", "\n")
+                    .replace("<p>", "")
+                    .replace("</p>", "\n")
+                    .trim()
                 val newChecklist = if (textToSplit.isBlank()) {
                     listOf(ChecklistItem("", false))
                 } else {

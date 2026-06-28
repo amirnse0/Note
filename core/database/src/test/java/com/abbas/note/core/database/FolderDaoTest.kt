@@ -107,6 +107,6 @@ class FolderDaoTest : DatabaseTest() {
         val updatedNote = noteDao.getNoteById(noteId)
         assertNotNull("The note should not be deleted, just moved", updatedNote)
 
-        assertEquals("The note's folderId should be reassigned to Root (-1)", -1L, updatedNote?.folderId)
+        assertEquals("The note's folderId should be reassigned to Root (-1)", -1L, updatedNote?.note?.folderId)
     }
 }

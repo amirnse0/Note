@@ -1,5 +1,6 @@
 package com.abbas.note.feature.note.presentation.screen
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatClear
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
@@ -58,6 +60,13 @@ import com.abbas.note.core.model.NoteStatus
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -68,10 +77,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import java.io.File
+import coil.compose.AsyncImage
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +105,11 @@ import com.abbas.note.feature.note.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.toArgb
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -111,8 +132,12 @@ fun AddNoteScreen(
 
     // Formatting tape state
     var showFontTape by remember { mutableStateOf(false) }
+    val richTextState = viewModel.richTextState
 
     val focusRequester = remember { FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val checklistFocusRequesters = remember { androidx.compose.runtime.mutableStateMapOf<Int, FocusRequester>() }
+    var previousChecklistSize by remember { mutableStateOf(0) }
 
     LaunchedEffect(noteId) {
         viewModel.reset()
@@ -124,9 +149,59 @@ fun AddNoteScreen(
         focusRequester.requestFocus()
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var currentPhotoFile by remember { mutableStateOf<java.io.File?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            currentPhotoFile?.let { file ->
+                viewModel.addPhoto(file.absolutePath)
+            }
+        }
+    }
+    
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.addPhotoFromUri(uri, context)
+        }
+    }
+
+    var showDrawingScreen by remember { mutableStateOf(false) }
+    
+    val audioRecorderHelper = remember { AudioRecorderHelper(context) }
+    var isRecording by remember { mutableStateOf(false) }
+    var currentlyPlayingVoice by remember { mutableStateOf<String?>(null) }
+    var isPlaybackPaused by remember { mutableStateOf(false) }
+    
+    var showConfirmRecordDialog by remember { mutableStateOf(false) }
+    var showNameVoiceDialog by remember { mutableStateOf(false) }
+    var isRecordingPaused by remember { mutableStateOf(false) }
+    var temporaryVoicePath by remember { mutableStateOf<String?>(null) }
+    var voiceNameInput by remember { mutableStateOf("") }
+    
+    val recordAudioPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            if (audioRecorderHelper.startRecording() != null) {
+                isRecording = true
+            } else {
+                onShowSnackbar("Failed to start recording")
+            }
+        } else {
+            onShowSnackbar("Microphone permission required")
+        }
+    }
+
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
     val handleSaveAndExit = {
+        val plainText = richTextState.annotatedString.text.trim()
+        val htmlContent = if (plainText.isEmpty()) "" else richTextState.toHtml()
+        viewModel.updateContent(htmlContent)
         when (viewModel.saveNote()) {
             SaveResult.SAVED -> onShowSnackbar("Note saved")
             SaveResult.UNCHANGED -> { /* nothing */ }
@@ -157,7 +232,7 @@ fun AddNoteScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding(),
         containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.background else Color(uiState.color),
         topBar = {
             TopAppBar(
@@ -177,8 +252,10 @@ fun AddNoteScreen(
                             contentDescription = stringResource(R.string.pin_note)
                         )
                     }
-                    IconButton(onClick = { /* Alarm */ }) {
-                        Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
+                    if (com.abbas.note.core.common.FeatureFlags.IS_ALARM_ENABLED) {
+                        IconButton(onClick = { /* Alarm */ }) {
+                            Icon(Icons.Outlined.AlarmAdd, contentDescription = stringResource(R.string.alarm_note))
+                        }
                     }
                     if (uiState.status == NoteStatus.ARCHIVED) {
                         IconButton(onClick = {
@@ -216,7 +293,6 @@ fun AddNoteScreen(
         bottomBar = {
             BottomAppBar(
                 containerColor = if (Color(uiState.color) == Color.Transparent) MaterialTheme.colorScheme.surface else Color(uiState.color),
-                contentPadding = WindowInsets.ime.asPaddingValues() // Adjust for keyboard
             ) {
                 if (showFontTape) {
                     // Formatting tape
@@ -227,27 +303,40 @@ fun AddNoteScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val h1FontSize = androidx.compose.ui.unit.TextUnit(MaterialTheme.typography.headlineMedium.fontSize.value * 1.5f, MaterialTheme.typography.headlineMedium.fontSize.type)
+                        val h2FontSize = androidx.compose.ui.unit.TextUnit(MaterialTheme.typography.headlineMedium.fontSize.value * 1.25f, MaterialTheme.typography.headlineMedium.fontSize.type)
+                        val currentSpanStyle = richTextState.currentSpanStyle
+                        val isH1 = currentSpanStyle.fontSize.value >= h1FontSize.value * 0.99f && currentSpanStyle.fontSize.value <= h1FontSize.value * 1.01f && currentSpanStyle.fontSize.type == h1FontSize.type
+                        val isH2 = currentSpanStyle.fontSize.value >= h2FontSize.value * 0.99f && currentSpanStyle.fontSize.value <= h2FontSize.value * 1.01f && currentSpanStyle.fontSize.type == h2FontSize.type
+                        val isNormal = !isH1 && !isH2
+                        
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { /* H1 */ }) {
-                                Text("H1", fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontSize = h1FontSize)) }) {
+                                Text("H1", fontWeight = FontWeight.Bold, color = if (isH1) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { /* H2 */ }) {
-                                Text("H2", fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontSize = h2FontSize)) }) {
+                                Text("H2", fontWeight = FontWeight.Bold, color = if (isH2) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { /* Aa */ }) {
-                                Text("Aa")
+                            TextButton(onClick = { 
+                                richTextState.clearSpanStyleWithWordSelection() 
+                            }) {
+                                Text("Normal", color = if (isNormal) Color.Black else Color.Gray)
                             }
                             
                             Text("|", modifier = Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             
-                            IconButton(onClick = { /* Bold */ }) {
-                                Icon(Icons.Default.FormatBold, contentDescription = "Bold")
+                            val isBold = currentSpanStyle.fontWeight?.weight?.let { it >= 700 } ?: false
+                            val isItalic = currentSpanStyle.fontStyle == FontStyle.Italic
+                            val isUnderlined = currentSpanStyle.textDecoration?.contains(TextDecoration.Underline) == true
+                            
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontWeight = FontWeight.Bold)) }) {
+                                Icon(Icons.Default.FormatBold, contentDescription = "Bold", tint = if (isBold) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { /* Italic */ }) {
-                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic")
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(fontStyle = FontStyle.Italic)) }) {
+                                Icon(Icons.Default.FormatItalic, contentDescription = "Italic", tint = if (isItalic) Color.Black else Color.Gray)
                             }
-                            IconButton(onClick = { /* Underline */ }) {
-                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline")
+                            IconButton(onClick = { richTextState.toggleSpanStyleWithWordSelection(SpanStyle(textDecoration = TextDecoration.Underline)) }) {
+                                Icon(Icons.Default.FormatUnderlined, contentDescription = "Underline", tint = if (isUnderlined) Color.Black else Color.Gray)
                             }
                         }
                         IconButton(onClick = { showFontTape = false }) {
@@ -298,6 +387,12 @@ fun AddNoteScreen(
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
                 textStyle = MaterialTheme.typography.headlineMedium,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+                ),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -306,24 +401,221 @@ fun AddNoteScreen(
                 )
             )
 
-            TextField(
-                value = uiState.content,
-                onValueChange = { viewModel.updateContent(it) },
+            if (uiState.photos.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(uiState.photos) { photo ->
+                        Box(modifier = Modifier.size(120.dp)) {
+                            AsyncImage(
+                                model = java.io.File(photo.path),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                            )
+                            IconButton(
+                                onClick = { viewModel.removePhoto(photo) },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(24.dp)
+                                    .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = "Remove photo", tint = Color.White, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.voices.isNotEmpty()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    uiState.voices.forEach { voice ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                .padding(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val isPlaying = currentlyPlayingVoice == voice.path
+                                IconButton(
+                                    onClick = {
+                                        if (isPlaying) {
+                                            if (isPlaybackPaused) {
+                                                audioRecorderHelper.resumePlaying()
+                                                isPlaybackPaused = false
+                                            } else {
+                                                audioRecorderHelper.pausePlaying()
+                                                isPlaybackPaused = true
+                                            }
+                                        } else {
+                                            currentlyPlayingVoice?.let { audioRecorderHelper.stopPlaying() }
+                                            currentlyPlayingVoice = voice.path
+                                            isPlaybackPaused = false
+                                            audioRecorderHelper.startPlaying(voice.path) {
+                                                currentlyPlayingVoice = null
+                                                isPlaybackPaused = false
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPlaying && !isPlaybackPaused) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        contentDescription = if (isPlaying && !isPlaybackPaused) "Pause playing" else "Play voice"
+                                    )
+                                }
+                                if (isPlaying) {
+                                    IconButton(
+                                        onClick = {
+                                            audioRecorderHelper.stopPlaying()
+                                            currentlyPlayingVoice = null
+                                            isPlaybackPaused = false
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Stop,
+                                            contentDescription = "Stop playing"
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = voice.name.ifBlank { "Voice Record" },
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                IconButton(onClick = {
+                                    if (isPlaying) {
+                                        audioRecorderHelper.stopPlaying()
+                                        currentlyPlayingVoice = null
+                                        isPlaybackPaused = false
+                                    }
+                                    viewModel.removeVoice(voice)
+                                }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Remove voice")
+                                }
+                            }
+                            
+                            if (currentlyPlayingVoice == voice.path) {
+                                var progress by remember { mutableStateOf(0f) }
+                                LaunchedEffect(currentlyPlayingVoice) {
+                                    while(currentlyPlayingVoice == voice.path) {
+                                        val duration = audioRecorderHelper.getPlayerDuration().toFloat()
+                                        val position = audioRecorderHelper.getPlayerPosition().toFloat()
+                                        if (duration > 0) {
+                                            progress = position / duration
+                                        }
+                                        kotlinx.coroutines.delay(100)
+                                    }
+                                }
+                                LinearProgressIndicator(
+                                    progress = { progress },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.hasCheckboxes) {
+                val items = uiState.checklist
+                
+                LaunchedEffect(items.size) {
+                    if (items.size > previousChecklistSize && previousChecklistSize > 0) {
+                        // Focus the newly added item
+                        val newIndex = items.size - 1
+                        checklistFocusRequesters[newIndex]?.requestFocus()
+                    }
+                    previousChecklistSize = items.size
+                }
+
+                items.forEachIndexed { index, item ->
+                    val isChecked = item.isChecked
+                    val text = item.text
+                    
+                    val itemFocusRequester = checklistFocusRequesters.getOrPut(index) { FocusRequester() }
+                    
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Checkbox(
+                            checked = isChecked,
+                            onCheckedChange = { checked ->
+                                viewModel.updateChecklistItem(index, text, checked)
+                            },
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                        androidx.compose.foundation.text.BasicTextField(
+                            value = text,
+                            onValueChange = { newText ->
+                                viewModel.updateChecklistItem(index, newText, isChecked)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 4.dp, top = 14.dp)
+                                .focusRequester(itemFocusRequester),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onNext = {
+                                    if (index == items.size - 1) {
+                                        viewModel.addChecklistItem()
+                                    } else {
+                                        checklistFocusRequesters[index + 1]?.requestFocus()
+                                    }
+                                }
+                            ),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                textDecoration = if (isChecked) androidx.compose.ui.text.style.TextDecoration.LineThrough 
+                                                 else androidx.compose.ui.text.style.TextDecoration.None,
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
+                        )
+                        IconButton(
+                            onClick = { viewModel.removeChecklistItem(index) },
+                            modifier = Modifier.padding(top = 2.dp)
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Remove item")
+                        }
+                    }
+                }
+
+            }
+            
+            RichTextEditor(
+                state = richTextState,
                 placeholder = { 
                     Text(
                         stringResource(R.string.note_hint),
                         style = MaterialTheme.typography.bodyLarge
                     ) 
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 textStyle = MaterialTheme.typography.bodyLarge,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
+                colors = com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults.richTextEditorColors(
+                    containerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = MaterialTheme.colorScheme.primary
                 )
             )
+            
+            LaunchedEffect(richTextState.annotatedString) {
+                val plainText = richTextState.annotatedString.text.trim()
+                val htmlContent = if (plainText.isEmpty()) "" else richTextState.toHtml()
+                viewModel.updateContent(htmlContent)
+            }
             
             if (uiState.selectedLabels.isNotEmpty()) {
                 FlowRow(
@@ -375,9 +667,16 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_make_copy)) },
                     leadingContent = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                    modifier = Modifier.clickable { showMoreSheet = false }
+                    modifier = Modifier.clickable { 
+                        showMoreSheet = false 
+                        if (viewModel.makeCopy()) {
+                            onShowSnackbar("Copy created")
+                            onBackClick()
+                        } else {
+                            onShowSnackbar("Cannot copy empty note")
+                        }
+                    }
                 )
-                val context = androidx.compose.ui.platform.LocalContext.current
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_send)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
@@ -422,27 +721,46 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_take_photo)) },
                     leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        val photoFile = java.io.File.createTempFile("photo_", ".jpg", context.filesDir)
+                        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                        currentPhotoFile = photoFile
+                        cameraLauncher.launch(uri)
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_add_image)) },
                     leadingContent = { Icon(Icons.Outlined.Image, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        galleryLauncher.launch("image/*")
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_drawing)) },
                     leadingContent = { Icon(Icons.Outlined.Brush, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        showDrawingScreen = true
+                    }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_recording)) },
                     leadingContent = { Icon(Icons.Default.Mic, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable {
+                        showAttachmentSheet = false
+                        showConfirmRecordDialog = true
+                    }
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.action_checkboxes)) },
+                    headlineContent = { Text(if (uiState.hasCheckboxes) stringResource(R.string.action_checkboxes) else stringResource(R.string.action_checkboxes)) },
                     leadingContent = { Icon(Icons.Default.CheckBox, contentDescription = null) },
-                    modifier = Modifier.clickable { showAttachmentSheet = false }
+                    modifier = Modifier.clickable { 
+                        showAttachmentSheet = false
+                        val plainText = richTextState.annotatedString.text
+                        viewModel.toggleCheckboxes(plainText)
+                    }
                 )
             }
         }
@@ -609,6 +927,167 @@ fun AddNoteScreen(
                                 text = label.name,
                                 style = MaterialTheme.typography.bodyLarge
                             )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDrawingScreen) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showDrawingScreen = false },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            DrawingScreen(
+                onDismiss = { showDrawingScreen = false },
+                onSaveDrawing = { path ->
+                    viewModel.addPhoto(path)
+                    showDrawingScreen = false
+                }
+            )
+        }
+    }
+
+    if (showConfirmRecordDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmRecordDialog = false },
+            title = { Text("Start Recording") },
+            text = { Text("Do you want to start recording a voice note now?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConfirmRecordDialog = false
+                    val permission = androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.RECORD_AUDIO
+                    )
+                    if (permission == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        if (audioRecorderHelper.startRecording() != null) {
+                            isRecording = true
+                            isRecordingPaused = false
+                        } else {
+                            onShowSnackbar("Failed to start recording")
+                        }
+                    } else {
+                        recordAudioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }
+                }) {
+                    Text("Start")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmRecordDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showNameVoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { 
+                showNameVoiceDialog = false
+                temporaryVoicePath?.let { java.io.File(it).delete() }
+                temporaryVoicePath = null
+            },
+            title = { Text("Name Voice Note") },
+            text = {
+                TextField(
+                    value = voiceNameInput,
+                    onValueChange = { voiceNameInput = it },
+                    placeholder = { Text("Enter a name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showNameVoiceDialog = false
+                    temporaryVoicePath?.let { path ->
+                        viewModel.addVoice(path, voiceNameInput)
+                    }
+                    temporaryVoicePath = null
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showNameVoiceDialog = false
+                    temporaryVoicePath?.let { java.io.File(it).delete() }
+                    temporaryVoicePath = null
+                }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (isRecording) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { /* disable dismiss */ },
+            properties = androidx.compose.ui.window.DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        Icons.Default.Mic,
+                        contentDescription = null,
+                        modifier = Modifier.size(48.dp).padding(bottom = 8.dp),
+                        tint = if (isRecordingPaused) Color.Gray else MaterialTheme.colorScheme.primary
+                    )
+                    Text(if (isRecordingPaused) "Paused" else "Recording...", style = MaterialTheme.typography.titleLarge)
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        TextButton(onClick = {
+                            val file = audioRecorderHelper.stopRecording()
+                            if (file != null && file.exists()) {
+                                file.delete()
+                            }
+                            isRecording = false
+                            isRecordingPaused = false
+                        }) {
+                            Text("Cancel")
+                        }
+                        IconButton(onClick = {
+                            if (isRecordingPaused) {
+                                audioRecorderHelper.resumeRecording()
+                                isRecordingPaused = false
+                            } else {
+                                audioRecorderHelper.pauseRecording()
+                                isRecordingPaused = true
+                            }
+                        }) {
+                            Icon(
+                                if (isRecordingPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                contentDescription = if (isRecordingPaused) "Resume" else "Pause"
+                            )
+                        }
+                        Button(onClick = {
+                            val file = audioRecorderHelper.stopRecording()
+                            if (file != null) {
+                                temporaryVoicePath = file.absolutePath
+                                voiceNameInput = ""
+                                showNameVoiceDialog = true
+                            }
+                            isRecording = false
+                            isRecordingPaused = false
+                        }) {
+                            Text("Stop & Save")
                         }
                     }
                 }

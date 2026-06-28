@@ -190,8 +190,16 @@ fun NoteListCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            val plainText = androidx.compose.runtime.remember(note.content) {
+                android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
+                    .toString()
+                    .replace("- [ ] ", "- ")
+                    .replace("- [x] ", "- ")
+                    .trimEnd()
+            }
+
             Text(
-                text = note.content,
+                text = plainText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -236,8 +244,16 @@ fun NoteGridCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            val plainText = androidx.compose.runtime.remember(note.content) {
+                android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
+                    .toString()
+                    .replace("- [ ] ", "- ")
+                    .replace("- [x] ", "- ")
+                    .trimEnd()
+            }
+
             Text(
-                text = note.content,
+                text = plainText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 6,

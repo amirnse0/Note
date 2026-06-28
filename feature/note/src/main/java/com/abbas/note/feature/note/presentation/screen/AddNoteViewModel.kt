@@ -14,6 +14,10 @@ import com.abbas.note.core.domain.usecase.UnarchiveNoteUseCase
 import com.abbas.note.core.model.Note
 import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
+import com.abbas.note.core.model.ChecklistItem
+import com.abbas.note.core.model.Photo
+import com.abbas.note.core.model.Voice
+import com.mohamedrejeb.richeditor.model.RichTextState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +37,10 @@ data class AddNoteUiState(
     val color: Int = 0xFFFFFFFF.toInt(),
     val selectedLabels: List<Label> = emptyList(),
     val isPinned: Boolean = false,
+    val hasCheckboxes: Boolean = false,
+    val checklist: List<ChecklistItem> = emptyList(),
+    val photos: List<Photo> = emptyList(),
+    val voices: List<Voice> = emptyList(),
     val status: NoteStatus = NoteStatus.NORMAL
 )
 
@@ -58,6 +66,8 @@ class AddNoteViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(AddNoteUiState())
     val uiState: StateFlow<AddNoteUiState> = _uiState.asStateFlow()
+
+    val richTextState = RichTextState()
 
     val allLabels: StateFlow<List<Label>> = getAllLabelsUseCase()
         .stateIn(
@@ -87,6 +97,10 @@ class AddNoteViewModel @Inject constructor(
                     content = note.content,
                     color = note.color,
                     isPinned = note.isPinned,
+                    hasCheckboxes = note.hasCheckboxes,
+                    checklist = note.checklist,
+                    photos = note.photos,
+                    voices = note.voices,
                     status = note.status
                 )
                 _uiState.update {
@@ -95,9 +109,14 @@ class AddNoteViewModel @Inject constructor(
                         content = note.content,
                         color = note.color,
                         isPinned = note.isPinned,
+                        hasCheckboxes = note.hasCheckboxes,
+                        checklist = note.checklist,
+                        photos = note.photos,
+                        voices = note.voices,
                         status = note.status
                     )
                 }
+                richTextState.setHtml(note.content)
 
                 // Load selected labels
                 val refs = getAllNoteLabelCrossRefsUseCase().first()
@@ -119,18 +138,86 @@ class AddNoteViewModel @Inject constructor(
 
     fun updateTitle(title: String) {
         _uiState.update { it.copy(title = title) }
+        isSaved = false
     }
 
     fun togglePin() {
         _uiState.update { it.copy(isPinned = !it.isPinned) }
+        isSaved = false
     }
 
     fun updateContent(content: String) {
         _uiState.update { it.copy(content = content) }
+        isSaved = false
+    }
+
+    fun toggleCheckboxes(rawText: String = "") {
+        _uiState.update { state ->
+            val newHasCheckboxes = !state.hasCheckboxes
+            if (newHasCheckboxes) {
+                val textToSplit = (if (rawText.isNotEmpty()) rawText else state.content)
+                    .replace("<br>", "\n")
+                    .replace("<p>", "")
+                    .replace("</p>", "\n")
+                    .trim()
+                val newChecklist = if (textToSplit.isBlank()) {
+                    listOf(ChecklistItem("", false))
+                } else {
+                    textToSplit.split("\n").map { line ->
+                        val trimmed = line.trimStart()
+                        val isChecked = trimmed.startsWith("- [x]")
+                        val text = trimmed.removePrefix("- [x] ").removePrefix("- [ ] ")
+                        ChecklistItem(text = text, isChecked = isChecked)
+                    }
+                }
+                state.copy(hasCheckboxes = true, checklist = newChecklist, content = "")
+            } else {
+                // Convert checklist to text and prepend to existing content
+                val convertedChecklistHtml = state.checklist.joinToString("") { "<p>${it.text}</p>" }
+                val combinedContent = if (state.content.isNotBlank()) {
+                    if (convertedChecklistHtml.isNotBlank()) "$convertedChecklistHtml${state.content}" else state.content
+                } else {
+                    convertedChecklistHtml
+                }
+                state.copy(hasCheckboxes = false, content = combinedContent, checklist = emptyList())
+            }
+        }
+        isSaved = false
+    }
+
+    fun updateChecklistItem(index: Int, text: String, isChecked: Boolean) {
+        _uiState.update { state ->
+            val newList = state.checklist.toMutableList()
+            if (index in newList.indices) {
+                newList[index] = ChecklistItem(text, isChecked)
+            }
+            state.copy(checklist = newList)
+        }
+        isSaved = false
+    }
+
+    fun addChecklistItem() {
+        _uiState.update { state ->
+            val newList = state.checklist + ChecklistItem("", false)
+            state.copy(checklist = newList)
+        }
+        isSaved = false
+    }
+
+    fun removeChecklistItem(index: Int) {
+        _uiState.update { state ->
+            val newList = state.checklist.toMutableList()
+            if (index in newList.indices) {
+                newList.removeAt(index)
+            }
+            state.copy(checklist = newList)
+        }
+        isSaved = false
     }
 
     fun updateColor(color: Int) {
         _uiState.update { it.copy(color = color) }
+        isSaved = false
     }
 
     fun selectLabel(label: Label) {
@@ -142,6 +229,7 @@ class AddNoteViewModel @Inject constructor(
             }
             state.copy(selectedLabels = updated)
         }
+        isSaved = false
     }
 
     fun preSelectLabelByName(name: String) {
@@ -150,6 +238,22 @@ class AddNoteViewModel @Inject constructor(
             val label = labels.find { it.name.equals(name, ignoreCase = true) }
             if (label != null && !_uiState.value.selectedLabels.contains(label)) {
                 _uiState.update { state -> state.copy(selectedLabels = state.selectedLabels + label) }
+                isSaved = false
+            }
+        }
+    }
+    fun addPhotoFromUri(uri: android.net.Uri, context: android.content.Context) {
+        viewModelScope.launch {
+            try {
+                val file = java.io.File(context.filesDir, "photo_${System.currentTimeMillis()}.jpg")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                addPhoto(file.absolutePath)
+            } catch (e: Exception) {
+                // handle error
             }
         }
     }
@@ -162,17 +266,27 @@ class AddNoteViewModel @Inject constructor(
             _uiState.update { state ->
                 state.copy(selectedLabels = state.selectedLabels + newLabel)
             }
+            isSaved = false
         }
     }
 
     fun reset() {
         _uiState.value = AddNoteUiState()
+        richTextState.clear()
         isSaved = false
         editingNoteId = null
         editingNoteCreatedAt = 0
         editingNoteStatus = NoteStatus.NORMAL
         editingNoteIsPinned = false
         initialNoteState = null
+    }
+
+    private fun AddNoteUiState.hasActualContent(): Boolean {
+        return title.isNotBlank() || 
+               content.isNotBlank() || 
+               photos.isNotEmpty() || 
+               voices.isNotEmpty() || 
+               (hasCheckboxes && checklist.any { it.text.isNotBlank() })
     }
 
     fun saveNote(): SaveResult {
@@ -186,7 +300,7 @@ class AddNoteViewModel @Inject constructor(
         }
 
         // Only save if there's actually some content or title
-        if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
+        if (currentState.hasActualContent()) {
             externalScope.launch {
                 try {
                     if (editingNoteId != null) {
@@ -198,9 +312,14 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
+                            photos = currentState.photos,
+                            voices = currentState.voices,
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+                        initialNoteState = currentState.copy(status = editingNoteStatus)
                     } else {
                         val note = Note(
                             id = 0, // Auto-generated by Room
@@ -210,9 +329,17 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
+                            photos = currentState.photos,
+                            voices = currentState.voices,
                             status = NoteStatus.NORMAL
                         )
-                        addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+                        val noteId = addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+                        editingNoteId = noteId
+                        editingNoteStatus = NoteStatus.NORMAL
+                        editingNoteCreatedAt = note.createdAt
+                        initialNoteState = currentState.copy(status = NoteStatus.NORMAL)
                     }
                 } catch (e: Exception) {
                     // Handle validation exception if necessary
@@ -242,11 +369,39 @@ class AddNoteViewModel @Inject constructor(
         return true
     }
 
+    fun makeCopy(): Boolean {
+        val currentState = _uiState.value
+        if (!currentState.hasActualContent()) return false
+        
+        externalScope.launch {
+            try {
+                val note = Note(
+                    id = 0,
+                    title = currentState.title,
+                    content = currentState.content,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    color = currentState.color,
+                    isPinned = currentState.isPinned,
+                    hasCheckboxes = currentState.hasCheckboxes,
+                    checklist = currentState.checklist,
+                    photos = currentState.photos,
+                    voices = currentState.voices,
+                    status = currentState.status
+                )
+                addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+            } catch (e: Exception) {
+                // Handle error
+            }
+        }
+        return true
+    }
+
     fun archiveNote(): Boolean {
         val currentState = _uiState.value
         val noteId = editingNoteId
         if (noteId == null) {
-            if (currentState.title.isNotBlank() || currentState.content.isNotBlank()) {
+            if (currentState.hasActualContent()) {
                 externalScope.launch {
                     try {
                         val note = Note(
@@ -257,6 +412,10 @@ class AddNoteViewModel @Inject constructor(
                             updatedAt = System.currentTimeMillis(),
                             color = currentState.color,
                             isPinned = currentState.isPinned,
+                            hasCheckboxes = currentState.hasCheckboxes,
+                            checklist = currentState.checklist,
+                            photos = currentState.photos,
+                            voices = currentState.voices,
                             status = NoteStatus.ARCHIVED
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -303,5 +462,37 @@ class AddNoteViewModel @Inject constructor(
         _uiState.update { it.copy(status = NoteStatus.NORMAL) }
         isSaved = true
         return true
+    }
+
+    fun addPhoto(path: String) {
+        _uiState.update { state ->
+            val updatedPhotos = state.photos + Photo(path = path)
+            state.copy(photos = updatedPhotos)
+        }
+        isSaved = false
+    }
+
+    fun removePhoto(photo: Photo) {
+        _uiState.update { state ->
+            val updatedPhotos = state.photos - photo
+            state.copy(photos = updatedPhotos)
+        }
+        isSaved = false
+    }
+
+    fun addVoice(path: String, name: String) {
+        _uiState.update { state ->
+            val updatedVoices = state.voices + Voice(path = path, name = name)
+            state.copy(voices = updatedVoices)
+        }
+        isSaved = false
+    }
+
+    fun removeVoice(voice: Voice) {
+        _uiState.update { state ->
+            val updatedVoices = state.voices - voice
+            state.copy(voices = updatedVoices)
+        }
+        isSaved = false
     }
 }

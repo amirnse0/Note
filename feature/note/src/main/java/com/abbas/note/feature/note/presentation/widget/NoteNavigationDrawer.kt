@@ -155,24 +155,28 @@ fun NoteNavigationDrawer(
                         )
                     }
 
-                    item {
-                        NavigationDrawerItem(
-                            label = { Text(stringResource(R.string.drawer_settings)) },
-                            selected = currentRoute == DrawerRoute.Settings,
-                            onClick = onSettingsClick,
-                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
+                    if (com.abbas.note.core.common.FeatureFlags.IS_SETTINGS_ENABLED) {
+                        item {
+                            NavigationDrawerItem(
+                                label = { Text(stringResource(R.string.drawer_settings)) },
+                                selected = currentRoute == DrawerRoute.Settings,
+                                onClick = onSettingsClick,
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                        }
                     }
 
-                    item {
-                        NavigationDrawerItem(
-                            label = { Text(stringResource(R.string.drawer_about_us)) },
-                            selected = currentRoute == DrawerRoute.AboutUs,
-                            onClick = onAboutUsClick,
-                            icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
+                    if (com.abbas.note.core.common.FeatureFlags.IS_ABOUT_US_ENABLED) {
+                        item {
+                            NavigationDrawerItem(
+                                label = { Text(stringResource(R.string.drawer_about_us)) },
+                                selected = currentRoute == DrawerRoute.AboutUs,
+                                onClick = onAboutUsClick,
+                                icon = { Icon(Icons.Default.Info, contentDescription = null) },
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                        }
                     }
                 }
             }

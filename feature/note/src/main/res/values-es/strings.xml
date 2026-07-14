@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_few_seconds">Unos segundos</string>
+    <string name="search_your_notes">Busca en tus notas</string>
+    <string name="sort_by">Ordenar por</string>
+    <string name="sort_date_created_asc">Fecha de creación (ascendente)</string>
+    <string name="sort_date_created_desc">Fecha de creación (descendente)</string>
+    <string name="sort_date_modified_asc">Fecha de modificación (ascendente)</string>
+    <string name="sort_date_modified_desc">Fecha de modificación (más recientes primero)</string>
+
+    <string name="empty_trash">Vaciar papelera</string>
+    <string name="empty_trash_dialog_title">¿Vaciar papelera?</string>
+    <string name="empty_trash_dialog_message">Todas las notas de la papelera se eliminarán de forma permanente.</string>
+    <string name="empty_trash_dialog_confirm">Vaciar papelera</string>
+    <string name="empty_trash_dialog_cancel">Cancelar</string>
+
+    <string name="delete_forever_dialog_title">¿Eliminar para siempre?</string>
+    <string name="delete_forever_dialog_message">Esta nota se eliminará de forma permanente y no se podrá recuperar.</string>
+    <string name="delete_forever_dialog_confirm">Eliminar para siempre</string>
+    <string name="delete_forever_dialog_cancel">Cancelar</string>
+
+    <string name="restore_note_dialog_title">¿Restaurar nota?</string>
+    <string name="restore_note_dialog_message">Esta nota se restaurará en tus notas.</string>
+    <string name="restore_note_dialog_confirm">Restaurar</string>
+    <string name="restore_note_dialog_cancel">Cancelar</string>
+
+    <string name="move_to_trash_dialog_title">¿Mover a la papelera?</string>
+    <string name="move_to_trash_dialog_message">Esta nota se moverá a la papelera.</string>
+    <string name="move_to_trash_dialog_confirm">Mover a la papelera</string>
+    <string name="move_to_trash_dialog_cancel">Cancelar</string>
+
+    <string name="drawer_notes">Notas</string>
+    <string name="drawer_labels">Etiquetas</string>
+    <string name="drawer_edit">Editar</string>
+    <string name="drawer_create_new_label">Crear etiqueta nueva</string>
+    <string name="archive_screen_title">Archivo</string>
+    <string name="trash_screen_title">Papelera</string>
+    <string name="drawer_settings">Ajustes</string>
+    <string name="drawer_about_us">Acerca de</string>
+    <string name="app_name">Notes App</string>
+    <string name="open_drawer">Abrir el menú de navegación</string>
+    <string name="edit_labels_title">Editar etiquetas</string>
+    <string name="create_new_label">Crear etiqueta nueva</string>
+    <string name="navigate_up">Volver</string>
+    <string name="clear_text">Borrar texto</string>
+    <string name="save_label">Guardar etiqueta</string>
+    <string name="delete_label">Eliminar etiqueta</string>
+    <string name="edit_label">Editar etiqueta</string>
+    <string name="search">Buscar</string>
+    <string name="toggle_view">Cambiar entre cuadrícula y lista</string>
+    <string name="archive_empty_message">Tus notas archivadas aparecen aquí</string>
+    <string name="trash_empty_message">Tus notas en la papelera aparecen aquí</string>
+
+    <plurals name="time_minutes_ago">
+        <item quantity="one">Hace %1$d minuto</item>
+        <item quantity="other">Hace %1$d minutos</item>
+    </plurals>
+    <string name="add_note_screen_title">Añadir nota</string>
+    <string name="pin_note">Fijar nota</string>
+    <string name="alarm_note">Añadir recordatorio</string>
+    <string name="title_hint">Título</string>
+    <string name="note_hint">Nota</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_make_copy">Hacer una copia</string>
+    <string name="action_send">Enviar</string>
+    <string name="action_labels">Etiquetas</string>
+    <string name="action_take_photo">Tomar foto</string>
+    <string name="action_add_image">Añadir imagen</string>
+    <string name="action_drawing">Dibujo</string>
+    <string name="action_recording">Grabación</string>
+    <string name="action_checkboxes">Casillas</string>
+    <string name="action_color_palette">Paleta de colores</string>
+    <string name="action_text_format">Formato de texto</string>
+    <string name="action_more_options">Más opciones</string>
+    <string name="action_add_attachment">Añadir adjunto</string>
+    <string name="home_empty_message">Las notas que añadas aparecen aquí</string>
+    <string name="archive_note">Archivar</string>
+    <string name="unarchive_note">Desarchivar</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_notes_section">Notas</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_font">Fuente</string>
+    <string name="settings_sharing">Compartir notas</string>
+    <string name="settings_sharing_summary">Permitir enviar notas a otras apps</string>
+    <string name="settings_show_description">Mostrar vista previa de la nota</string>
+    <string name="settings_show_description_summary">Mostrar el texto de la nota bajo el título en la pantalla de inicio</string>
+    <string name="settings_preview_lines">Líneas de vista previa</string>
+    <string name="settings_preview_lines_summary">Número de líneas de texto mostradas en la vista previa de una nota</string>
+    <string name="settings_close">Cerrar</string>
+
+    <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_custom">Personalizado (Esmeralda)</string>
+
+    <string name="font_system">Predeterminada del sistema</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_sans_serif">Sans-serif</string>
+    <string name="font_monospace">Monoespaciada</string>
+    <string name="font_cursive">Cursiva</string>
+    <string name="font_roboto">Roboto</string>
+    <string name="font_lora">Lora</string>
+    <string name="font_montserrat">Montserrat</string>
+
+    <string name="language_system">Predeterminado del sistema</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_russian">Русский</string>
+</resources>

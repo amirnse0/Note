@@ -35,6 +35,7 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.dataStore.preferences)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

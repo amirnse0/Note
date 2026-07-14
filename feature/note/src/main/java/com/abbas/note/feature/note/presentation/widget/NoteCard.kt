@@ -41,7 +41,9 @@ fun NotesListContent(
     isGridView: Boolean,
     onNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    onNoteLongClick: (Long) -> Unit = {}
+    onNoteLongClick: (Long) -> Unit = {},
+    showDescription: Boolean = true,
+    previewMaxLines: Int = 6
 ) {
     val configuration = LocalConfiguration.current
 
@@ -99,7 +101,9 @@ fun NotesListContent(
                     NoteGridCard(
                         note = note,
                         onClick = { onNoteClick(note.id) },
-                        onLongClick = { onNoteLongClick(note.id) }
+                        onLongClick = { onNoteLongClick(note.id) },
+                        showDescription = showDescription,
+                        previewMaxLines = previewMaxLines
                     )
                 }
                 if (otherNotes.isNotEmpty()) {
@@ -117,7 +121,9 @@ fun NotesListContent(
                 NoteGridCard(
                     note = note,
                     onClick = { onNoteClick(note.id) },
-                    onLongClick = { onNoteLongClick(note.id) }
+                    onLongClick = { onNoteLongClick(note.id) },
+                    showDescription = showDescription,
+                    previewMaxLines = previewMaxLines
                 )
             }
         }
@@ -140,7 +146,8 @@ fun NotesListContent(
                     NoteListCard(
                         note = note,
                         onClick = { onNoteClick(note.id) },
-                        onLongClick = { onNoteLongClick(note.id) }
+                        onLongClick = { onNoteLongClick(note.id) },
+                        showDescription = showDescription
                     )
                 }
                 if (otherNotes.isNotEmpty()) {
@@ -158,7 +165,8 @@ fun NotesListContent(
                 NoteListCard(
                     note = note,
                     onClick = { onNoteClick(note.id) },
-                    onLongClick = { onNoteLongClick(note.id) }
+                    onLongClick = { onNoteLongClick(note.id) },
+                    showDescription = showDescription
                 )
             }
         }
@@ -171,7 +179,8 @@ fun NoteListCard(
     note: NoteItem,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showDescription: Boolean = true
 ) {
     Card(
         modifier = modifier
@@ -188,8 +197,6 @@ fun NoteListCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             val plainText = androidx.compose.runtime.remember(note.content) {
                 android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
                     .toString()
@@ -198,13 +205,16 @@ fun NoteListCard(
                     .trimEnd()
             }
 
-            Text(
-                text = plainText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (showDescription && note.showContent && plainText.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = plainText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -223,7 +233,9 @@ fun NoteGridCard(
     note: NoteItem,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showDescription: Boolean = true,
+    previewMaxLines: Int = 6
 ) {
     Card(
         modifier = modifier
@@ -242,8 +254,6 @@ fun NoteGridCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             val plainText = androidx.compose.runtime.remember(note.content) {
                 android.text.Html.fromHtml(note.content, android.text.Html.FROM_HTML_MODE_COMPACT)
                     .toString()
@@ -252,13 +262,16 @@ fun NoteGridCard(
                     .trimEnd()
             }
 
-            Text(
-                text = plainText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (showDescription && note.showContent && plainText.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = plainText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = previewMaxLines.coerceAtLeast(1),
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 

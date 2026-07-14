@@ -1,0 +1,55 @@
+package com.abbas.note.feature.note.presentation.screen
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.abbas.core.data.reopsitory.SettingsRepository
+import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.ThemeMode
+import com.abbas.note.core.model.settings.UserSettings
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val settingsRepository: SettingsRepository,
+) : ViewModel() {
+
+    val settings: StateFlow<UserSettings> = settingsRepository.userSettings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            // Seed synchronously with the persisted value so the first frame already reflects the
+            // saved theme/font/language (avoids a flash of defaults and a spurious recreate).
+            initialValue = runBlocking { settingsRepository.userSettings.first() },
+        )
+
+    fun setThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch { settingsRepository.setThemeMode(themeMode) }
+    }
+
+    fun setFontFamily(fontFamily: AppFontFamily) {
+        viewModelScope.launch { settingsRepository.setFontFamily(fontFamily) }
+    }
+
+    fun setLanguageTag(tag: String) {
+        viewModelScope.launch { settingsRepository.setLanguageTag(tag) }
+    }
+
+    fun setSharingEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setSharingEnabled(enabled) }
+    }
+
+    fun setShowNoteDescription(show: Boolean) {
+        viewModelScope.launch { settingsRepository.setShowNoteDescription(show) }
+    }
+
+    fun setNotePreviewLines(lines: Int) {
+        viewModelScope.launch { settingsRepository.setNotePreviewLines(lines) }
+    }
+}

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_few_seconds">Несколько секунд</string>
+    <string name="search_your_notes">Поиск по заметкам</string>
+    <string name="sort_by">Сортировать по</string>
+    <string name="sort_date_created_asc">Дата создания (по возрастанию)</string>
+    <string name="sort_date_created_desc">Дата создания (по убыванию)</string>
+    <string name="sort_date_modified_asc">Дата изменения (по возрастанию)</string>
+    <string name="sort_date_modified_desc">Дата изменения (сначала новые)</string>
+
+    <string name="empty_trash">Очистить корзину</string>
+    <string name="empty_trash_dialog_title">Очистить корзину?</string>
+    <string name="empty_trash_dialog_message">Все заметки в корзине будут удалены навсегда.</string>
+    <string name="empty_trash_dialog_confirm">Очистить корзину</string>
+    <string name="empty_trash_dialog_cancel">Отмена</string>
+
+    <string name="delete_forever_dialog_title">Удалить навсегда?</string>
+    <string name="delete_forever_dialog_message">Эта заметка будет удалена навсегда без возможности восстановления.</string>
+    <string name="delete_forever_dialog_confirm">Удалить навсегда</string>
+    <string name="delete_forever_dialog_cancel">Отмена</string>
+
+    <string name="restore_note_dialog_title">Восстановить заметку?</string>
+    <string name="restore_note_dialog_message">Эта заметка будет восстановлена в ваших заметках.</string>
+    <string name="restore_note_dialog_confirm">Восстановить</string>
+    <string name="restore_note_dialog_cancel">Отмена</string>
+
+    <string name="move_to_trash_dialog_title">Переместить в корзину?</string>
+    <string name="move_to_trash_dialog_message">Эта заметка будет перемещена в корзину.</string>
+    <string name="move_to_trash_dialog_confirm">Переместить в корзину</string>
+    <string name="move_to_trash_dialog_cancel">Отмена</string>
+
+    <string name="drawer_notes">Заметки</string>
+    <string name="drawer_labels">Ярлыки</string>
+    <string name="drawer_edit">Изменить</string>
+    <string name="drawer_create_new_label">Создать ярлык</string>
+    <string name="archive_screen_title">Архив</string>
+    <string name="trash_screen_title">Корзина</string>
+    <string name="drawer_settings">Настройки</string>
+    <string name="drawer_about_us">О нас</string>
+    <string name="app_name">Notes App</string>
+    <string name="open_drawer">Открыть меню навигации</string>
+    <string name="edit_labels_title">Изменить ярлыки</string>
+    <string name="create_new_label">Создать ярлык</string>
+    <string name="navigate_up">Назад</string>
+    <string name="clear_text">Очистить текст</string>
+    <string name="save_label">Сохранить ярлык</string>
+    <string name="delete_label">Удалить ярлык</string>
+    <string name="edit_label">Изменить ярлык</string>
+    <string name="search">Поиск</string>
+    <string name="toggle_view">Переключить вид сетки/списка</string>
+    <string name="archive_empty_message">Ваши архивированные заметки появятся здесь</string>
+    <string name="trash_empty_message">Ваши заметки в корзине появятся здесь</string>
+
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d минуту назад</item>
+        <item quantity="few">%1$d минуты назад</item>
+        <item quantity="many">%1$d минут назад</item>
+        <item quantity="other">%1$d минуты назад</item>
+    </plurals>
+    <string name="add_note_screen_title">Добавить заметку</string>
+    <string name="pin_note">Закрепить заметку</string>
+    <string name="alarm_note">Добавить напоминание</string>
+    <string name="title_hint">Заголовок</string>
+    <string name="note_hint">Заметка</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_make_copy">Создать копию</string>
+    <string name="action_send">Отправить</string>
+    <string name="action_labels">Ярлыки</string>
+    <string name="action_take_photo">Сделать фото</string>
+    <string name="action_add_image">Добавить изображение</string>
+    <string name="action_drawing">Рисунок</string>
+    <string name="action_recording">Запись</string>
+    <string name="action_checkboxes">Флажки</string>
+    <string name="action_color_palette">Палитра цветов</string>
+    <string name="action_text_format">Формат текста</string>
+    <string name="action_more_options">Больше опций</string>
+    <string name="action_add_attachment">Добавить вложение</string>
+    <string name="home_empty_message">Добавленные заметки появятся здесь</string>
+    <string name="archive_note">Архивировать</string>
+    <string name="unarchive_note">Убрать из архива</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_appearance">Оформление</string>
+    <string name="settings_notes_section">Заметки</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_font">Шрифт</string>
+    <string name="settings_sharing">Делиться заметками</string>
+    <string name="settings_sharing_summary">Разрешить отправку заметок в другие приложения</string>
+    <string name="settings_show_description">Показывать превью заметки</string>
+    <string name="settings_show_description_summary">Показывать текст заметки под заголовком на главном экране</string>
+    <string name="settings_preview_lines">Строки превью</string>
+    <string name="settings_preview_lines_summary">Количество строк текста в превью заметки</string>
+    <string name="settings_close">Закрыть</string>
+
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_custom">Своя (Изумруд)</string>
+
+    <string name="font_system">Системный</string>
+    <string name="font_serif">С засечками</string>
+    <string name="font_sans_serif">Без засечек</string>
+    <string name="font_monospace">Моноширинный</string>
+    <string name="font_cursive">Рукописный</string>
+    <string name="font_roboto">Roboto</string>
+    <string name="font_lora">Lora</string>
+    <string name="font_montserrat">Montserrat</string>
+
+    <string name="language_system">Системный</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_russian">Русский</string>
+</resources>

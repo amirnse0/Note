@@ -1,0 +1,340 @@
+package com.abbas.note.feature.note.presentation.screen
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.AppLanguage
+import com.abbas.note.core.model.settings.ThemeMode
+import com.abbas.note.core.model.settings.UserSettings
+import com.abbas.note.feature.note.R
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    settings: UserSettings,
+    onThemeChange: (ThemeMode) -> Unit,
+    onFontChange: (AppFontFamily) -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onSharingChange: (Boolean) -> Unit,
+    onShowDescriptionChange: (Boolean) -> Unit,
+    onPreviewLinesChange: (Int) -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showFontDialog by remember { mutableStateOf(false) }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.navigate_up),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            SettingsSectionHeader(stringResource(R.string.settings_appearance))
+
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_language)) },
+                supportingContent = { Text(stringResource(languageLabel(settings.language))) },
+                modifier = Modifier.clickable { showLanguageDialog = true },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.Palette, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_theme)) },
+                supportingContent = { Text(stringResource(themeLabel(settings.themeMode))) },
+                modifier = Modifier.clickable { showThemeDialog = true },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.FormatSize, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_font)) },
+                supportingContent = { Text(stringResource(fontLabel(settings.fontFamily))) },
+                modifier = Modifier.clickable { showFontDialog = true },
+            )
+
+            HorizontalDivider()
+            SettingsSectionHeader(stringResource(R.string.settings_notes_section))
+
+            ListItem(
+                leadingContent = { Icon(Icons.Filled.Share, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_sharing)) },
+                supportingContent = { Text(stringResource(R.string.settings_sharing_summary)) },
+                trailingContent = {
+                    Switch(
+                        checked = settings.sharingEnabled,
+                        onCheckedChange = onSharingChange,
+                    )
+                },
+                modifier = Modifier.clickable { onSharingChange(!settings.sharingEnabled) },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.Visibility, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_show_description)) },
+                supportingContent = { Text(stringResource(R.string.settings_show_description_summary)) },
+                trailingContent = {
+                    Switch(
+                        checked = settings.showNoteDescription,
+                        onCheckedChange = onShowDescriptionChange,
+                    )
+                },
+                modifier = Modifier.clickable { onShowDescriptionChange(!settings.showNoteDescription) },
+            )
+
+            PreviewLinesSetting(
+                enabled = settings.showNoteDescription,
+                lines = settings.notePreviewLines,
+                onLinesChange = onPreviewLinesChange,
+            )
+
+            Spacer(modifier = Modifier.padding(8.dp))
+        }
+    }
+
+    if (showLanguageDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = AppLanguage.entries,
+            selected = settings.language,
+            label = { stringResource(languageLabel(it)) },
+            onSelected = {
+                onLanguageChange(it)
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
+    if (showThemeDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_theme),
+            options = ThemeMode.entries,
+            selected = settings.themeMode,
+            label = { stringResource(themeLabel(it)) },
+            onSelected = {
+                onThemeChange(it)
+                showThemeDialog = false
+            },
+            onDismiss = { showThemeDialog = false },
+        )
+    }
+
+    if (showFontDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_font),
+            options = AppFontFamily.entries,
+            selected = settings.fontFamily,
+            label = { stringResource(fontLabel(it)) },
+            onSelected = {
+                onFontChange(it)
+                showFontDialog = false
+            },
+            onDismiss = { showFontDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun SettingsSectionHeader(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun PreviewLinesSetting(
+    enabled: Boolean,
+    lines: Int,
+    onLinesChange: (Int) -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.settings_preview_lines),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (enabled) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    },
+                )
+                Text(
+                    text = stringResource(R.string.settings_preview_lines_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = lines.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Slider(
+            enabled = enabled,
+            value = lines.toFloat(),
+            onValueChange = { onLinesChange(it.roundToInt()) },
+            valueRange = UserSettings.MIN_PREVIEW_LINES.toFloat()..UserSettings.MAX_PREVIEW_LINES.toFloat(),
+            steps = UserSettings.MAX_PREVIEW_LINES - UserSettings.MIN_PREVIEW_LINES - 1,
+        )
+    }
+}
+
+@Composable
+private fun <T> SettingsChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelected: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = option == selected,
+                                onClick = { onSelected(option) },
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = option == selected,
+                            onClick = { onSelected(option) },
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = label(option),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_close))
+            }
+        },
+    )
+}
+
+private fun languageLabel(language: AppLanguage): Int = when (language) {
+    AppLanguage.SYSTEM -> R.string.language_system
+    AppLanguage.ENGLISH -> R.string.language_english
+    AppLanguage.SPANISH -> R.string.language_spanish
+    AppLanguage.ITALIAN -> R.string.language_italian
+    AppLanguage.GERMAN -> R.string.language_german
+    AppLanguage.PERSIAN -> R.string.language_persian
+    AppLanguage.RUSSIAN -> R.string.language_russian
+}
+
+private fun themeLabel(themeMode: ThemeMode): Int = when (themeMode) {
+    ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
+    ThemeMode.CUSTOM -> R.string.theme_custom
+}
+
+private fun fontLabel(fontFamily: AppFontFamily): Int = when (fontFamily) {
+    AppFontFamily.SYSTEM -> R.string.font_system
+    AppFontFamily.SERIF -> R.string.font_serif
+    AppFontFamily.SANS_SERIF -> R.string.font_sans_serif
+    AppFontFamily.MONOSPACE -> R.string.font_monospace
+    AppFontFamily.CURSIVE -> R.string.font_cursive
+    AppFontFamily.ROBOTO -> R.string.font_roboto
+    AppFontFamily.LORA -> R.string.font_lora
+    AppFontFamily.MONTSERRAT -> R.string.font_montserrat
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SettingsScreenPreview() {
+    MaterialTheme {
+        SettingsScreen(
+            settings = UserSettings.DEFAULT,
+            onThemeChange = {},
+            onFontChange = {},
+            onLanguageChange = {},
+            onSharingChange = {},
+            onShowDescriptionChange = {},
+            onPreviewLinesChange = {},
+            onBackClick = {},
+        )
+    }
+}

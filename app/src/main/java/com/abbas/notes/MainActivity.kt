@@ -32,19 +32,51 @@ import com.abbas.note.feature.note.presentation.widget.HomeSearchBar
 import com.abbas.note.feature.note.presentation.widget.NoteNavigationDrawer
 import com.abbas.note.feature.note.presentation.widget.NotesListContent
 import com.abbas.notes.ui.theme.NotesTheme
+import com.abbas.notes.util.wrapWithLocale
+import com.abbas.core.data.reopsitory.SettingsKeys
+import com.abbas.core.data.reopsitory.userSettingsDataStore
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
+import android.content.Context
+import androidx.compose.runtime.LaunchedEffect
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    // The locale tag applied to this activity in attachBaseContext; used to detect language changes.
+    private var appliedLanguageTag: String = ""
+
+    override fun attachBaseContext(newBase: Context) {
+        val tag = runBlocking {
+            newBase.userSettingsDataStore.data.first()[SettingsKeys.LANGUAGE_TAG] ?: ""
+        }
+        appliedLanguageTag = tag
+        super.attachBaseContext(newBase.wrapWithLocale(tag))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NotesTheme {
+            val settingsViewModel: com.abbas.note.feature.note.presentation.screen.SettingsViewModel = hiltViewModel()
+            val appSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+
+            // When the persisted language differs from what's applied, recreate to re-run attachBaseContext.
+            LaunchedEffect(appSettings.languageTag) {
+                if (appSettings.languageTag != appliedLanguageTag) {
+                    recreate()
+                }
+            }
+
+            NotesTheme(
+                themeMode = appSettings.themeMode,
+                fontFamily = appSettings.fontFamily
+            ) {
                 var isGridView by remember { mutableStateOf(true) }
                 var currentRoute by remember { mutableStateOf<DrawerRoute>(DrawerRoute.Notes) }
                 var showSortSheet by remember { mutableStateOf(false) }
@@ -224,6 +256,18 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
+                        DrawerRoute.Settings -> {
+                            com.abbas.note.feature.note.presentation.screen.SettingsScreen(
+                                settings = appSettings,
+                                onThemeChange = { settingsViewModel.setThemeMode(it) },
+                                onFontChange = { settingsViewModel.setFontFamily(it) },
+                                onLanguageChange = { settingsViewModel.setLanguageTag(it.tag) },
+                                onSharingChange = { settingsViewModel.setSharingEnabled(it) },
+                                onShowDescriptionChange = { settingsViewModel.setShowNoteDescription(it) },
+                                onPreviewLinesChange = { settingsViewModel.setNotePreviewLines(it) },
+                                onBackClick = { currentRoute = DrawerRoute.Notes }
+                            )
+                        }
                         is DrawerRoute.AddNote -> {
                             val addNoteRoute = currentRoute as DrawerRoute.AddNote
                             val noteId = addNoteRoute.noteId
@@ -284,7 +328,9 @@ class MainActivity : ComponentActivity() {
                                         onNoteLongClick = { noteId ->
                                             noteToDeleteId = noteId
                                         },
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f),
+                                        showDescription = appSettings.showNoteDescription,
+                                        previewMaxLines = appSettings.notePreviewLines
                                     )
                                 }
                             }

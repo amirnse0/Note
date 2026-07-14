@@ -124,6 +124,9 @@ fun AddNoteScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val allLabels by viewModel.allLabels.collectAsStateWithLifecycle()
 
+    val settingsViewModel: SettingsViewModel = hiltViewModel()
+    val appSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
@@ -677,29 +680,31 @@ fun AddNoteScreen(
                         }
                     }
                 )
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.action_send)) },
-                    leadingContent = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
-                    modifier = Modifier.clickable { 
-                        showMoreSheet = false 
-                        val shareText = buildString {
-                            if (uiState.title.isNotBlank()) append(uiState.title).append("\n\n")
-                            if (uiState.content.isNotBlank()) append(uiState.content)
-                        }.trim()
-                        
-                        if (shareText.isNotEmpty()) {
-                            val sendIntent = android.content.Intent().apply {
-                                action = android.content.Intent.ACTION_SEND
-                                putExtra(android.content.Intent.EXTRA_TEXT, shareText)
-                                type = "text/plain"
+                if (appSettings.sharingEnabled) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.action_send)) },
+                        leadingContent = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
+                        modifier = Modifier.clickable {
+                            showMoreSheet = false
+                            val shareText = buildString {
+                                if (uiState.title.isNotBlank()) append(uiState.title).append("\n\n")
+                                if (uiState.content.isNotBlank()) append(uiState.content)
+                            }.trim()
+
+                            if (shareText.isNotEmpty()) {
+                                val sendIntent = android.content.Intent().apply {
+                                    action = android.content.Intent.ACTION_SEND
+                                    putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                                    type = "text/plain"
+                                }
+                                val shareIntent = android.content.Intent.createChooser(sendIntent, null)
+                                context.startActivity(shareIntent)
+                            } else {
+                                onShowSnackbar("Cannot share an empty note")
                             }
-                            val shareIntent = android.content.Intent.createChooser(sendIntent, null)
-                            context.startActivity(shareIntent)
-                        } else {
-                            onShowSnackbar("Cannot share an empty note")
                         }
-                    }
-                )
+                    )
+                }
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },

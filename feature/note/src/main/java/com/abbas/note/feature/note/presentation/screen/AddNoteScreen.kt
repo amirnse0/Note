@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Title
@@ -101,6 +102,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.feature.note.R
+import com.abbas.note.core.model.pro.ProLimits
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.toArgb
@@ -119,6 +121,7 @@ fun AddNoteScreen(
     onShowSnackbar: (String) -> Unit = {},
     noteId: Long? = null,
     defaultLabelName: String? = null,
+    onRequestUpgrade: () -> Unit = {},
     viewModel: AddNoteViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -126,6 +129,12 @@ fun AddNoteScreen(
 
     val settingsViewModel: SettingsViewModel = hiltViewModel()
     val appSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
+
+    val proViewModel: ProViewModel = hiltViewModel()
+    val isPro by proViewModel.isPro.collectAsStateWithLifecycle()
+
+    // Set when a free user hits a Pro-only limit; shows the upgrade dialog.
+    var proDialogFeature by remember { mutableStateOf<String?>(null) }
 
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
@@ -726,28 +735,40 @@ fun AddNoteScreen(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_take_photo)) },
                     leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
-                    modifier = Modifier.clickable { 
+                    modifier = Modifier.clickable {
                         showAttachmentSheet = false
-                        val photoFile = java.io.File.createTempFile("photo_", ".jpg", context.filesDir)
-                        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
-                        currentPhotoFile = photoFile
-                        cameraLauncher.launch(uri)
+                        if (!ProLimits.canAddPhoto(isPro, uiState.photos.size)) {
+                            proDialogFeature = "photo"
+                        } else {
+                            val photoFile = java.io.File.createTempFile("photo_", ".jpg", context.filesDir)
+                            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                            currentPhotoFile = photoFile
+                            cameraLauncher.launch(uri)
+                        }
                     }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_add_image)) },
                     leadingContent = { Icon(Icons.Outlined.Image, contentDescription = null) },
-                    modifier = Modifier.clickable { 
+                    modifier = Modifier.clickable {
                         showAttachmentSheet = false
-                        galleryLauncher.launch("image/*")
+                        if (!ProLimits.canAddPhoto(isPro, uiState.photos.size)) {
+                            proDialogFeature = "photo"
+                        } else {
+                            galleryLauncher.launch("image/*")
+                        }
                     }
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.action_drawing)) },
                     leadingContent = { Icon(Icons.Outlined.Brush, contentDescription = null) },
-                    modifier = Modifier.clickable { 
+                    modifier = Modifier.clickable {
                         showAttachmentSheet = false
-                        showDrawingScreen = true
+                        if (!ProLimits.canAddPhoto(isPro, uiState.photos.size)) {
+                            proDialogFeature = "photo"
+                        } else {
+                            showDrawingScreen = true
+                        }
                     }
                 )
                 ListItem(
@@ -755,7 +776,11 @@ fun AddNoteScreen(
                     leadingContent = { Icon(Icons.Default.Mic, contentDescription = null) },
                     modifier = Modifier.clickable {
                         showAttachmentSheet = false
-                        showConfirmRecordDialog = true
+                        if (!ProLimits.canAddVoice(isPro, uiState.voices.size)) {
+                            proDialogFeature = "voice"
+                        } else {
+                            showConfirmRecordDialog = true
+                        }
                     }
                 )
                 ListItem(
@@ -769,6 +794,33 @@ fun AddNoteScreen(
                 )
             }
         }
+    }
+
+    if (proDialogFeature != null) {
+        val message = if (proDialogFeature == "voice") {
+            stringResource(R.string.pro_dialog_message_voice)
+        } else {
+            stringResource(R.string.pro_dialog_message_photo)
+        }
+        AlertDialog(
+            onDismissRequest = { proDialogFeature = null },
+            icon = { Icon(Icons.Default.Star, contentDescription = null) },
+            title = { Text(stringResource(R.string.pro_dialog_title)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = {
+                    proDialogFeature = null
+                    onRequestUpgrade()
+                }) {
+                    Text(stringResource(R.string.pro_dialog_upgrade))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { proDialogFeature = null }) {
+                    Text(stringResource(R.string.pro_dialog_later))
+                }
+            }
+        )
     }
 
     if (showColorSheet) {

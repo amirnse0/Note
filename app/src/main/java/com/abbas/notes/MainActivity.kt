@@ -33,6 +33,8 @@ import com.abbas.note.feature.note.presentation.widget.NoteNavigationDrawer
 import com.abbas.note.feature.note.presentation.widget.NotesListContent
 import com.abbas.notes.ui.theme.NotesTheme
 import com.abbas.notes.util.wrapWithLocale
+import com.abbas.notes.billing.BazaarBillingManager
+import com.abbas.core.data.reopsitory.ProRepository
 import com.abbas.core.data.reopsitory.SettingsKeys
 import com.abbas.core.data.reopsitory.userSettingsDataStore
 import kotlinx.coroutines.delay
@@ -45,11 +47,17 @@ import androidx.compose.runtime.LaunchedEffect
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     // The locale tag applied to this activity in attachBaseContext; used to detect language changes.
     private var appliedLanguageTag: String = ""
+
+    @Inject
+    lateinit var proRepository: ProRepository
+
+    private lateinit var billingManager: BazaarBillingManager
 
     override fun attachBaseContext(newBase: Context) {
         val tag = runBlocking {
@@ -62,6 +70,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        billingManager = BazaarBillingManager(
+            context = applicationContext,
+            proRepository = proRepository,
+        )
+        billingManager.connect()
         setContent {
             val settingsViewModel: com.abbas.note.feature.note.presentation.screen.SettingsViewModel = hiltViewModel()
             val appSettings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -286,7 +300,8 @@ class MainActivity : ComponentActivity() {
                                     scope.launch {
                                         snackbarHostState.showSnackbar(message)
                                     }
-                                }
+                                },
+                                onRequestUpgrade = { requestProUpgrade() }
                             )
                         }
                         else -> {
@@ -410,6 +425,28 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onDestroy() {
+        if (::billingManager.isInitialized) {
+            billingManager.disconnect()
+        }
+        super.onDestroy()
+    }
+
+    /** Launches the Cafe Bazaar subscription flow and reports the outcome via a toast. */
+    fun requestProUpgrade() {
+        billingManager.subscribeToPro(activityResultRegistry) { success, message ->
+            val text = when {
+                success -> getString(com.abbas.note.feature.note.R.string.pro_purchase_success)
+                message == BazaarBillingManager.MESSAGE_CANCELED ->
+                    getString(com.abbas.note.feature.note.R.string.pro_purchase_canceled)
+                message == BazaarBillingManager.MESSAGE_NOT_CONNECTED ->
+                    getString(com.abbas.note.feature.note.R.string.pro_billing_unavailable)
+                else -> getString(com.abbas.note.feature.note.R.string.pro_purchase_failed)
+            }
+            android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 }

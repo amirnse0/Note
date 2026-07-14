@@ -113,4 +113,15 @@
     <string name="language_german">Deutsch</string>
     <string name="language_persian">فارسی</string>
     <string name="language_russian">Русский</string>
+
+    <!-- Pro / Cafe Bazaar subscription -->
+    <string name="pro_dialog_title">Función Pro</string>
+    <string name="pro_dialog_message_photo">Las notas gratuitas pueden incluir una foto. Suscríbete a Pro para añadir fotos ilimitadas.</string>
+    <string name="pro_dialog_message_voice">Las notas gratuitas pueden incluir una nota de voz. Suscríbete a Pro para añadir notas de voz ilimitadas.</string>
+    <string name="pro_dialog_upgrade">Suscribirse</string>
+    <string name="pro_dialog_later">Ahora no</string>
+    <string name="pro_purchase_success">¡Ya eres Pro! Disfruta de adjuntos ilimitados.</string>
+    <string name="pro_purchase_canceled">Compra cancelada</string>
+    <string name="pro_purchase_failed">La compra falló. Inténtalo de nuevo.</string>
+    <string name="pro_billing_unavailable">El pago de Cafe Bazaar no está disponible. Asegúrate de tener Bazaar instalado.</string>
 </resources>

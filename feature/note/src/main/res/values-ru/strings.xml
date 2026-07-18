@@ -132,4 +132,9 @@
     <string name="delete_picture_message">Это изображение будет удалено из заметки.</string>
     <string name="delete_picture_confirm">Удалить</string>
     <string name="delete_picture_cancel">Отмена</string>
+
+    <!-- Subtitle / caption -->
+    <string name="note_subtitle_hint">Подзаголовок</string>
+    <string name="voice_caption_hint">Добавить подпись</string>
+    <string name="subtitle_limit_reached">Достигнут предел подзаголовка. Больше нельзя добавить.</string>
 </resources>

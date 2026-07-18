@@ -131,4 +131,9 @@
     <string name="delete_picture_message">This picture will be removed from the note.</string>
     <string name="delete_picture_confirm">Delete</string>
     <string name="delete_picture_cancel">Cancel</string>
+
+    <!-- Subtitle / caption -->
+    <string name="note_subtitle_hint">Subtitle</string>
+    <string name="voice_caption_hint">Add caption</string>
+    <string name="subtitle_limit_reached">Subtitle limit reached. You cannot add more.</string>
 </resources>

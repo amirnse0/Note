@@ -8,6 +8,7 @@ import com.abbas.note.feature.note.util.toSmartDateTime
 data class NoteItem(
     val id: Long = 0,
     val title: String,
+    val subtitle: String = "",
     val content: String,
     val createdAt: DateTimeUiText,
     val updatedAt: DateTimeUiText,
@@ -21,6 +22,7 @@ data class NoteItem(
 fun Note.asUiModel() = NoteItem(
     id = id,
     title = title,
+    subtitle = subtitle,
     content = content,
     createdAt = createdAt.toSmartDateTime(),
     updatedAt = updatedAt.toSmartDateTime(),

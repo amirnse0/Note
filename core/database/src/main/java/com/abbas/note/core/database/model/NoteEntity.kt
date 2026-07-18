@@ -13,6 +13,7 @@ data class NoteEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val title: String,
+    val subtitle: String = "",
     val content: String,
     @CI(name = "created_at")
     val createdAt: Long,
@@ -35,6 +36,7 @@ data class NoteEntity(
 fun NoteEntity.asExternalModel() = Note(
     id = id,
     title = title,
+    subtitle = subtitle,
     content = content,
     createdAt = createdAt,
     updatedAt = updatedAt,
@@ -51,6 +53,7 @@ fun NoteEntity.asExternalModel() = Note(
 fun Note.asEntityModel() = NoteEntity(
     id = id,
     title = title,
+    subtitle = subtitle,
     content = content,
     createdAt = createdAt,
     updatedAt = updatedAt,

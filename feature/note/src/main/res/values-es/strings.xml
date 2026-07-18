@@ -130,4 +130,9 @@
     <string name="delete_picture_message">Esta imagen se quitará de la nota.</string>
     <string name="delete_picture_confirm">Eliminar</string>
     <string name="delete_picture_cancel">Cancelar</string>
+
+    <!-- Subtitle / caption -->
+    <string name="note_subtitle_hint">Subtítulo</string>
+    <string name="voice_caption_hint">Añadir descripción</string>
+    <string name="subtitle_limit_reached">Límite del subtítulo alcanzado. No puedes añadir más.</string>
 </resources>

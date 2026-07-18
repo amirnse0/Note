@@ -160,6 +160,9 @@ fun AddNoteScreen(
     // Set (to the page to open) when the user swipes down on the header; shows the fullscreen viewer.
     var fullscreenInitialPage by remember { mutableStateOf<Int?>(null) }
 
+    // Tracks whether we've already told the user the subtitle limit was reached (avoids repeating it).
+    var subtitleLimitNotified by remember { mutableStateOf(false) }
+
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
     var showAttachmentSheet by remember { mutableStateOf(false) }
@@ -186,6 +189,26 @@ fun AddNoteScreen(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    // Handles subtitle input: caps the length (ViewModel truncates) and notifies the user once
+    // when they try to type past the limit; resets the notice when they go back under it.
+    val onSubtitleInput: (String) -> Unit = { newValue ->
+        if (newValue.length > MAX_SUBTITLE_LENGTH) {
+            if (!subtitleLimitNotified) {
+                // Toast (not snackbar) so the notice draws above the keyboard.
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(R.string.subtitle_limit_reached),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+                subtitleLimitNotified = true
+            }
+        } else {
+            subtitleLimitNotified = false
+        }
+        viewModel.updateSubtitle(newValue)
+    }
+
     var currentPhotoFile by remember { mutableStateOf<java.io.File?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -421,6 +444,8 @@ fun AddNoteScreen(
             if (uiState.photos.isNotEmpty()) {
                 NotePhotoHeader(
                     photos = uiState.photos,
+                    subtitle = uiState.subtitle,
+                    onSubtitleChange = onSubtitleInput,
                     onPhotoLongPress = { photoToDelete = it },
                     onSwipeDown = { fullscreenInitialPage = it },
                     modifier = Modifier
@@ -430,6 +455,32 @@ fun AddNoteScreen(
             } else {
                 // No photos: reserve the top-bar space so the title isn't hidden behind it.
                 Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
+                // Without a photo header, the subtitle sits just above the title.
+                TextField(
+                    value = uiState.subtitle,
+                    onValueChange = onSubtitleInput,
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.note_subtitle_hint),
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                        onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+                    ),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
+                )
             }
 
             TextField(
@@ -530,7 +581,29 @@ fun AddNoteScreen(
                                     Icon(Icons.Default.Close, contentDescription = "Remove voice")
                                 }
                             }
-                            
+
+                            TextField(
+                                value = voice.caption,
+                                onValueChange = { viewModel.updateVoiceCaption(voice.path, it) },
+                                placeholder = {
+                                    Text(
+                                        stringResource(R.string.voice_caption_hint),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                },
+                                textStyle = MaterialTheme.typography.bodySmall,
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp),
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent
+                                )
+                            )
+
                             if (currentlyPlayingVoice == voice.path) {
                                 var progress by remember { mutableStateOf(0f) }
                                 LaunchedEffect(currentlyPlayingVoice) {
@@ -1210,6 +1283,8 @@ fun AddNoteScreen(
 @Composable
 private fun NotePhotoHeader(
     photos: List<Photo>,
+    subtitle: String,
+    onSubtitleChange: (String) -> Unit,
     onPhotoLongPress: (Photo) -> Unit,
     onSwipeDown: (page: Int) -> Unit,
     modifier: Modifier = Modifier
@@ -1260,21 +1335,67 @@ private fun NotePhotoHeader(
                 )
         )
 
-        if (photos.size > 1) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                repeat(photos.size) { index ->
-                    val selected = pagerState.currentPage == index
-                    Box(
-                        modifier = Modifier
-                            .size(if (selected) 8.dp else 6.dp)
-                            .clip(CircleShape)
-                            .background(if (selected) Color.White else Color.White.copy(alpha = 0.5f))
+        // Dark scrim at the bottom so the overlaid subtitle stays readable on any image.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .align(Alignment.BottomCenter)
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f))
                     )
+                )
+        )
+
+        // Subtitle overlaid on the bottom of the pictures, with the page indicator beneath it.
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp)
+        ) {
+            TextField(
+                value = subtitle,
+                onValueChange = onSubtitleChange,
+                placeholder = {
+                    Text(
+                        stringResource(R.string.note_subtitle_hint),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                },
+                textStyle = MaterialTheme.typography.titleSmall,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = Color.White,
+                    focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f)
+                )
+            )
+
+            if (photos.size > 1) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    repeat(photos.size) { index ->
+                        val selected = pagerState.currentPage == index
+                        Box(
+                            modifier = Modifier
+                                .size(if (selected) 8.dp else 6.dp)
+                                .clip(CircleShape)
+                                .background(if (selected) Color.White else Color.White.copy(alpha = 0.5f))
+                        )
+                    }
                 }
             }
         }

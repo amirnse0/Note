@@ -130,4 +130,9 @@
     <string name="delete_picture_message">Dieses Bild wird aus der Notiz entfernt.</string>
     <string name="delete_picture_confirm">Löschen</string>
     <string name="delete_picture_cancel">Abbrechen</string>
+
+    <!-- Subtitle / caption -->
+    <string name="note_subtitle_hint">Untertitel</string>
+    <string name="voice_caption_hint">Beschriftung hinzufügen</string>
+    <string name="subtitle_limit_reached">Untertitel-Limit erreicht. Du kannst nicht mehr hinzufügen.</string>
 </resources>

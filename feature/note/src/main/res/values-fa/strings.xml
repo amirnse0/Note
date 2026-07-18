@@ -130,4 +130,9 @@
     <string name="delete_picture_message">این تصویر از یادداشت حذف می‌شود.</string>
     <string name="delete_picture_confirm">حذف</string>
     <string name="delete_picture_cancel">لغو</string>
+
+    <!-- Subtitle / caption -->
+    <string name="note_subtitle_hint">زیرعنوان</string>
+    <string name="voice_caption_hint">افزودن زیرنویس</string>
+    <string name="subtitle_limit_reached">به محدودیت زیرعنوان رسیدید. نمی‌توانید بیشتر بنویسید.</string>
 </resources>

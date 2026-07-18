@@ -3,6 +3,7 @@ package com.abbas.note.core.model
 data class Note(
     val id: Long = 0,
     val title: String,
+    val subtitle: String = "",
     val content: String,
     val createdAt: Long,
     val updatedAt: Long,

@@ -75,6 +75,13 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `note` ADD COLUMN `subtitle` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `voice` ADD COLUMN `caption` TEXT NOT NULL DEFAULT ''")
+    }
+}
+
 @Database(
     entities = [
         NoteEntity::class,
@@ -86,7 +93,7 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         PhotoEntity::class,
         VoiceEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(ChecklistConverter::class)
@@ -109,7 +116,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "notebook_db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                     .build()
 
                 INSTANCE = instance

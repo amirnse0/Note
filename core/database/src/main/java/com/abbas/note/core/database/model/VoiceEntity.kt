@@ -21,19 +21,22 @@ data class VoiceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "note_id", index = true) val noteId: Long,
     val path: String,
-    val name: String = ""
+    val name: String = "",
+    val caption: String = ""
 )
 
 fun VoiceEntity.asExternalModel() = Voice(
     id = id,
     noteId = noteId,
     path = path,
-    name = name
+    name = name,
+    caption = caption
 )
 
 fun Voice.asEntityModel() = VoiceEntity(
     id = id,
     noteId = noteId,
     path = path,
-    name = name
+    name = name,
+    caption = caption
 )

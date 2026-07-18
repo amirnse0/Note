@@ -19,6 +19,23 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,6 +75,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import com.abbas.note.core.model.Label
 import com.abbas.note.core.model.NoteStatus
+import com.abbas.note.core.model.Photo
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,7 +131,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontStyle
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun AddNoteScreen(
     onBackClick: () -> Unit,
@@ -135,6 +153,12 @@ fun AddNoteScreen(
 
     // Set when a free user hits a Pro-only limit; shows the upgrade dialog.
     var proDialogFeature by remember { mutableStateOf<String?>(null) }
+
+    // Set when the user long-presses a header photo; shows the delete-confirmation dialog.
+    var photoToDelete by remember { mutableStateOf<Photo?>(null) }
+
+    // Set (to the page to open) when the user swipes down on the header; shows the fullscreen viewer.
+    var fullscreenInitialPage by remember { mutableStateOf<Int?>(null) }
 
     // Bottom sheet states
     var showMoreSheet by remember { mutableStateOf(false) }
@@ -298,7 +322,12 @@ fun AddNoteScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    // Over a photo header, force black icons (with the light scrim behind them they
+                    // stay readable on any image); otherwise use the normal theme color.
+                    navigationIconContentColor = if (uiState.photos.isNotEmpty()) Color.Black else MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = if (uiState.photos.isNotEmpty()) Color.Black else MaterialTheme.colorScheme.onSurface,
+                    titleContentColor = if (uiState.photos.isNotEmpty()) Color.Black else MaterialTheme.colorScheme.onSurface
                 )
             )
         },
@@ -380,20 +409,37 @@ fun AddNoteScreen(
             }
         }
     ) { innerPadding ->
+        val photoHeaderHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp / 3).dp
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                // Only pad the bottom for the bottom bar; the photo header intentionally sits
+                // behind the transparent top app bar so its icons overlay the image (z-axis).
+                .padding(bottom = innerPadding.calculateBottomPadding())
                 .verticalScroll(rememberScrollState())
         ) {
+            if (uiState.photos.isNotEmpty()) {
+                NotePhotoHeader(
+                    photos = uiState.photos,
+                    onPhotoLongPress = { photoToDelete = it },
+                    onSwipeDown = { fullscreenInitialPage = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(photoHeaderHeight)
+                )
+            } else {
+                // No photos: reserve the top-bar space so the title isn't hidden behind it.
+                Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
+            }
+
             TextField(
                 value = uiState.title,
                 onValueChange = { viewModel.updateTitle(it) },
-                placeholder = { 
+                placeholder = {
                     Text(
                         stringResource(R.string.title_hint),
                         style = MaterialTheme.typography.headlineMedium
-                    ) 
+                    )
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -412,34 +458,6 @@ fun AddNoteScreen(
                     unfocusedIndicatorColor = Color.Transparent
                 )
             )
-
-            if (uiState.photos.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(uiState.photos) { photo ->
-                        Box(modifier = Modifier.size(120.dp)) {
-                            AsyncImage(
-                                model = java.io.File(photo.path),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                            )
-                            IconButton(
-                                onClick = { viewModel.removePhoto(photo) },
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(4.dp)
-                                    .size(24.dp)
-                                    .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                            ) {
-                                Icon(Icons.Default.Close, contentDescription = "Remove photo", tint = Color.White, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                    }
-                }
-            }
 
             if (uiState.voices.isNotEmpty()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -823,6 +841,36 @@ fun AddNoteScreen(
         )
     }
 
+    if (photoToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { photoToDelete = null },
+            title = { Text(stringResource(R.string.delete_picture_title)) },
+            text = { Text(stringResource(R.string.delete_picture_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    photoToDelete?.let { viewModel.removePhoto(it) }
+                    photoToDelete = null
+                }) {
+                    Text(stringResource(R.string.delete_picture_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { photoToDelete = null }) {
+                    Text(stringResource(R.string.delete_picture_cancel))
+                }
+            }
+        )
+    }
+
+    val fullscreenPage = fullscreenInitialPage
+    if (fullscreenPage != null && uiState.photos.isNotEmpty()) {
+        FullscreenPhotoViewer(
+            photos = uiState.photos,
+            initialPage = fullscreenPage.coerceIn(0, uiState.photos.lastIndex),
+            onDismiss = { fullscreenInitialPage = null }
+        )
+    }
+
     if (showColorSheet) {
         ModalBottomSheet(
             onDismissRequest = { showColorSheet = false },
@@ -1148,6 +1196,173 @@ fun AddNoteScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Full-bleed photo header shown at the top of the note editor.
+ * Photos are shown in a horizontal pager (slide); a single photo fills the area, multiple photos
+ * can be swiped with a page indicator. Long-pressing a photo requests its deletion.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NotePhotoHeader(
+    photos: List<Photo>,
+    onPhotoLongPress: (Photo) -> Unit,
+    onSwipeDown: (page: Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val pagerState = rememberPagerState(pageCount = { photos.size })
+    Box(modifier = modifier) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            val photo = photos[page]
+            AsyncImage(
+                model = java.io.File(photo.path),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    // Swipe down on the photo to open it fullscreen.
+                    .pointerInput(photos.size) {
+                        var accumulated = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { accumulated = 0f },
+                            onDragEnd = {
+                                if (accumulated > 120f) onSwipeDown(pagerState.currentPage)
+                            }
+                        ) { change, dragAmount ->
+                            accumulated += dragAmount
+                            change.consume()
+                        }
+                    }
+                    .combinedClickable(
+                        onClick = {},
+                        onLongClick = { onPhotoLongPress(photo) }
+                    )
+            )
+        }
+
+        // Light scrim under the transparent top app bar so the black icons stay legible on any image.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(120.dp)
+                .align(Alignment.TopCenter)
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.55f), Color.Transparent)
+                    )
+                )
+        )
+
+        if (photos.size > 1) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                repeat(photos.size) { index ->
+                    val selected = pagerState.currentPage == index
+                    Box(
+                        modifier = Modifier
+                            .size(if (selected) 8.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(if (selected) Color.White else Color.White.copy(alpha = 0.5f))
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fullscreen photo viewer shown when the user swipes down on the header. Photos are shown fit-to-screen
+ * on a black background, swipeable between them, with a close button and swipe-down / back to dismiss.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FullscreenPhotoViewer(
+    photos: List<Photo>,
+    initialPage: Int,
+    onDismiss: () -> Unit
+) {
+    // Drives the open/close animation: starts hidden, animates in on first composition.
+    val transitionState = remember { MutableTransitionState(false).apply { targetState = true } }
+
+    // Remove the dialog only once the closing animation has fully played out.
+    LaunchedEffect(transitionState.isIdle) {
+        if (transitionState.isIdle && !transitionState.targetState) {
+            onDismiss()
+        }
+    }
+    val requestClose: () -> Unit = { transitionState.targetState = false }
+
+    Dialog(
+        onDismissRequest = requestClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        // Fade the black backdrop in/out alongside the image zoom.
+        val backgroundAlpha by animateFloatAsState(
+            targetValue = if (transitionState.targetState) 1f else 0f,
+            animationSpec = tween(durationMillis = 250),
+            label = "viewerBackground"
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = backgroundAlpha))
+        ) {
+            AnimatedVisibility(
+                visibleState = transitionState,
+                enter = fadeIn(tween(250)) + scaleIn(initialScale = 0.82f, animationSpec = tween(250)),
+                exit = fadeOut(tween(200)) + scaleOut(targetScale = 0.82f, animationSpec = tween(200))
+            ) {
+                val pagerState = rememberPagerState(
+                    initialPage = initialPage,
+                    pageCount = { photos.size }
+                )
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            var accumulated = 0f
+                            detectVerticalDragGestures(
+                                onDragStart = { accumulated = 0f },
+                                onDragEnd = { if (accumulated > 150f) requestClose() }
+                            ) { change, dragAmount ->
+                                accumulated += dragAmount
+                                change.consume()
+                            }
+                        }
+                ) { page ->
+                    AsyncImage(
+                        model = java.io.File(photos[page].path),
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+
+            IconButton(
+                onClick = requestClose,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(8.dp)
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.navigate_up),
+                    tint = Color.White
+                )
             }
         }
     }

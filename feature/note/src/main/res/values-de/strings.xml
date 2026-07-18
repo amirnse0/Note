@@ -124,4 +124,10 @@
     <string name="pro_purchase_canceled">Kauf abgebrochen</string>
     <string name="pro_purchase_failed">Kauf fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="pro_billing_unavailable">Die Bezahlung über Cafe Bazaar ist nicht verfügbar. Stelle sicher, dass Bazaar installiert ist.</string>
+
+    <!-- Delete picture -->
+    <string name="delete_picture_title">Bild löschen?</string>
+    <string name="delete_picture_message">Dieses Bild wird aus der Notiz entfernt.</string>
+    <string name="delete_picture_confirm">Löschen</string>
+    <string name="delete_picture_cancel">Abbrechen</string>
 </resources>

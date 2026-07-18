@@ -124,4 +124,10 @@
     <string name="pro_purchase_canceled">خرید لغو شد</string>
     <string name="pro_purchase_failed">خرید ناموفق بود. لطفاً دوباره تلاش کنید.</string>
     <string name="pro_billing_unavailable">پرداخت کافه‌بازار در دسترس نیست. مطمئن شوید که بازار نصب است.</string>
+
+    <!-- Delete picture -->
+    <string name="delete_picture_title">تصویر حذف شود؟</string>
+    <string name="delete_picture_message">این تصویر از یادداشت حذف می‌شود.</string>
+    <string name="delete_picture_confirm">حذف</string>
+    <string name="delete_picture_cancel">لغو</string>
 </resources>

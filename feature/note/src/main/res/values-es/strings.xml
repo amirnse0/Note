@@ -124,4 +124,10 @@
     <string name="pro_purchase_canceled">Compra cancelada</string>
     <string name="pro_purchase_failed">La compra falló. Inténtalo de nuevo.</string>
     <string name="pro_billing_unavailable">El pago de Cafe Bazaar no está disponible. Asegúrate de tener Bazaar instalado.</string>
+
+    <!-- Delete picture -->
+    <string name="delete_picture_title">¿Eliminar imagen?</string>
+    <string name="delete_picture_message">Esta imagen se quitará de la nota.</string>
+    <string name="delete_picture_confirm">Eliminar</string>
+    <string name="delete_picture_cancel">Cancelar</string>
 </resources>

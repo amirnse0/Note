@@ -125,4 +125,10 @@
     <string name="pro_purchase_canceled">Purchase canceled</string>
     <string name="pro_purchase_failed">Purchase failed. Please try again.</string>
     <string name="pro_billing_unavailable">Cafe Bazaar billing is unavailable. Make sure Bazaar is installed.</string>
+
+    <!-- Delete picture -->
+    <string name="delete_picture_title">Delete picture?</string>
+    <string name="delete_picture_message">This picture will be removed from the note.</string>
+    <string name="delete_picture_confirm">Delete</string>
+    <string name="delete_picture_cancel">Cancel</string>
 </resources>

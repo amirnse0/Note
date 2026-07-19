@@ -82,6 +82,13 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Each picture carries its own subtitle, so it is removed with the picture row.
+        db.execSQL("ALTER TABLE `photo` ADD COLUMN `subtitle` TEXT NOT NULL DEFAULT ''")
+    }
+}
+
 @Database(
     entities = [
         NoteEntity::class,
@@ -93,7 +100,7 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         PhotoEntity::class,
         VoiceEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(ChecklistConverter::class)
@@ -116,7 +123,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "notebook_db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                     .build()
 
                 INSTANCE = instance

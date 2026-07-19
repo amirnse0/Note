@@ -22,17 +22,20 @@ data class PhotoEntity(
     val id: Long = 0,
     @ColumnInfo(name = "note_id", index = true)
     val noteId: Long,
-    val path: String
+    val path: String,
+    val subtitle: String = ""
 )
 
 fun PhotoEntity.asExternalModel() = Photo(
     id = id,
     noteId = noteId,
-    path = path
+    path = path,
+    subtitle = subtitle
 )
 
 fun Photo.asEntityModel() = PhotoEntity(
     id = id,
     noteId = noteId,
-    path = path
+    path = path,
+    subtitle = subtitle
 )

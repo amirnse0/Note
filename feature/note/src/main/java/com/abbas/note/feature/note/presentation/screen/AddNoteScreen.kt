@@ -30,6 +30,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -190,9 +191,9 @@ fun AddNoteScreen(
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    // Handles subtitle input: caps the length (ViewModel truncates) and notifies the user once
-    // when they try to type past the limit; resets the notice when they go back under it.
-    val onSubtitleInput: (String) -> Unit = { newValue ->
+    // Handles a picture's subtitle input: caps the length (the ViewModel truncates) and notifies
+    // the user once when they try to type past the limit; resets the notice when back under it.
+    val onPhotoSubtitleInput: (Photo, String) -> Unit = { photo, newValue ->
         if (newValue.length > MAX_SUBTITLE_LENGTH) {
             if (!subtitleLimitNotified) {
                 // Toast (not snackbar) so the notice draws above the keyboard.
@@ -206,7 +207,7 @@ fun AddNoteScreen(
         } else {
             subtitleLimitNotified = false
         }
-        viewModel.updateSubtitle(newValue)
+        viewModel.updatePhotoSubtitle(photo.path, newValue)
     }
 
     var currentPhotoFile by remember { mutableStateOf<java.io.File?>(null) }
@@ -444,8 +445,7 @@ fun AddNoteScreen(
             if (uiState.photos.isNotEmpty()) {
                 NotePhotoHeader(
                     photos = uiState.photos,
-                    subtitle = uiState.subtitle,
-                    onSubtitleChange = onSubtitleInput,
+                    onPhotoSubtitleChange = onPhotoSubtitleInput,
                     onPhotoLongPress = { photoToDelete = it },
                     onSwipeDown = { fullscreenInitialPage = it },
                     modifier = Modifier
@@ -454,33 +454,8 @@ fun AddNoteScreen(
                 )
             } else {
                 // No photos: reserve the top-bar space so the title isn't hidden behind it.
+                // Subtitles belong to pictures only, so there's nothing else to show here.
                 Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                // Without a photo header, the subtitle sits just above the title.
-                TextField(
-                    value = uiState.subtitle,
-                    onValueChange = onSubtitleInput,
-                    placeholder = {
-                        Text(
-                            stringResource(R.string.note_subtitle_hint),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = MaterialTheme.typography.titleSmall,
-                    singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Next
-                    ),
-                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                        onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
-                    ),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    )
-                )
             }
 
             TextField(
@@ -1283,13 +1258,14 @@ fun AddNoteScreen(
 @Composable
 private fun NotePhotoHeader(
     photos: List<Photo>,
-    subtitle: String,
-    onSubtitleChange: (String) -> Unit,
+    onPhotoSubtitleChange: (photo: Photo, subtitle: String) -> Unit,
     onPhotoLongPress: (Photo) -> Unit,
     onSwipeDown: (page: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val pagerState = rememberPagerState(pageCount = { photos.size })
+    // The subtitle belongs to whichever picture is currently shown.
+    val currentPhoto = photos.getOrNull(pagerState.currentPage)
     Box(modifier = modifier) {
         HorizontalPager(
             state = pagerState,
@@ -1356,8 +1332,11 @@ private fun NotePhotoHeader(
                 .padding(horizontal = 8.dp, vertical = 6.dp)
         ) {
             TextField(
-                value = subtitle,
-                onValueChange = onSubtitleChange,
+                value = currentPhoto?.subtitle ?: "",
+                onValueChange = { newValue ->
+                    currentPhoto?.let { onPhotoSubtitleChange(it, newValue) }
+                },
+                enabled = currentPhoto != null,
                 placeholder = {
                     Text(
                         stringResource(R.string.note_subtitle_hint),
@@ -1370,13 +1349,17 @@ private fun NotePhotoHeader(
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
+                    disabledTextColor = Color.White,
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
                     cursorColor = Color.White,
                     focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f)
+                    unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                    disabledPlaceholderColor = Color.White.copy(alpha = 0.7f)
                 )
             )
 
@@ -1463,12 +1446,36 @@ private fun FullscreenPhotoViewer(
                             }
                         }
                 ) { page ->
-                    AsyncImage(
-                        model = java.io.File(photos[page].path),
-                        contentDescription = null,
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    val photo = photos[page]
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AsyncImage(
+                            model = java.io.File(photo.path),
+                            contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        // The picture's own subtitle, shown over the bottom of the image.
+                        if (photo.subtitle.isNotBlank()) {
+                            Text(
+                                text = photo.subtitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color.Black.copy(alpha = 0.6f)
+                                            )
+                                        )
+                                    )
+                                    .navigationBarsPadding()
+                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                            )
+                        }
+                    }
                 }
             }
 

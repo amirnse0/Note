@@ -10,9 +10,14 @@ Whether you need a simple scratchpad or a powerful organization tool, Notes App 
 ## Features
 
 - **Note Management:** Create, read, update, and delete notes effortlessly.
+- **Folders:** Organize notes in folders and subfolders (folder‑in‑folder), like a file manager, and move notes between them.
 - **Google Keep Style Search:** A powerful, intuitive search bar that allows you to quickly find specific notes based on their content or title.
-- **Photo Attachments:** Enhance your notes by attaching images and photos directly to them, keeping your visual context intact.
-- **Voice Notes:** Record and attach audio memos to your notes to capture ideas on the go without typing.
+- **Photo Attachments:** A full‑width photo header with a swipeable slideshow, swipe‑down fullscreen viewer, and a caption per picture.
+- **Voice Notes:** Record and attach audio memos, each with its own caption.
+- **PDF Export (Pro):** Export a note to an A4 PDF (title, pictures with captions, body) in your chosen font.
+- **Pro Subscription:** Monthly Cafe Bazaar subscription that unlocks unlimited attachments and PDF export.
+- **Themes & Fonts:** System / Light / Dark plus nine color themes, with separate fonts for Persian and other languages.
+- **Localization:** English, Spanish, Italian, German, Persian (RTL), and Russian.
 - **Modern UI/UX:** Built with a clean, responsive interface inspired by modern design patterns (using Jetpack Compose).
 - **Offline First:** All your notes are saved locally so you can access and edit them without an internet connection.
 
@@ -39,3 +44,17 @@ This app is built using Modern Android Development (MAD) practices:
 1. Clone or download the repository.
 2. Open the project in **Android Studio**.
 3. Build and run the app on an Android emulator or a physical device.
+
+## Changelog
+
+Current version: **1.2.0** (versionCode 3).
+
+See [CHANGELOG.md](CHANGELOG.md) for the full history. Highlights of 1.2.0:
+
+- **Folders** — nested folders and notes, like a file manager
+- **Pictures** — full‑width header, swipeable slideshow, swipe‑down fullscreen, per‑picture captions
+- **Voice captions**
+- **Pro** — Cafe Bazaar monthly subscription; free notes include one picture and one voice memo
+- **PDF export (Pro)** — A4 PDF with title, pictures + captions, and body
+- **Themes & fonts** — nine color themes; separate Persian and Latin fonts
+- **Navigation** — back returns to the notes list instead of exiting the app

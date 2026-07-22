@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abbas.core.data.reopsitory.SettingsRepository
 import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,8 +34,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setThemeMode(themeMode) }
     }
 
-    fun setFontFamily(fontFamily: AppFontFamily) {
-        viewModelScope.launch { settingsRepository.setFontFamily(fontFamily) }
+    fun setLatinFont(font: AppFontFamily) {
+        viewModelScope.launch { settingsRepository.setLatinFont(font) }
+    }
+
+    fun setPersianFont(font: PersianFont) {
+        viewModelScope.launch { settingsRepository.setPersianFont(font) }
     }
 
     fun setLanguageTag(tag: String) {

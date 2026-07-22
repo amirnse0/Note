@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity() {
 
             NotesTheme(
                 themeMode = appSettings.themeMode,
-                fontFamily = appSettings.fontFamily
+                latinFont = appSettings.latinFont,
+                persianFont = appSettings.persianFont
             ) {
                 var isGridView by remember { mutableStateOf(true) }
                 var currentRoute by remember { mutableStateOf<DrawerRoute>(DrawerRoute.Notes) }
@@ -274,7 +275,8 @@ class MainActivity : ComponentActivity() {
                             com.abbas.note.feature.note.presentation.screen.SettingsScreen(
                                 settings = appSettings,
                                 onThemeChange = { settingsViewModel.setThemeMode(it) },
-                                onFontChange = { settingsViewModel.setFontFamily(it) },
+                                onLatinFontChange = { settingsViewModel.setLatinFont(it) },
+                                onPersianFontChange = { settingsViewModel.setPersianFont(it) },
                                 onLanguageChange = { settingsViewModel.setLanguageTag(it.tag) },
                                 onSharingChange = { settingsViewModel.setSharingEnabled(it) },
                                 onShowDescriptionChange = { settingsViewModel.setShowNoteDescription(it) },
@@ -301,7 +303,14 @@ class MainActivity : ComponentActivity() {
                                         snackbarHostState.showSnackbar(message)
                                     }
                                 },
-                                onRequestUpgrade = { requestProUpgrade() }
+                                onRequestUpgrade = { requestProUpgrade() },
+                                onExportPdf = { noteExport ->
+                                    exportNoteToPdf(
+                                        noteExport,
+                                        appSettings.latinFont,
+                                        appSettings.persianFont,
+                                    )
+                                }
                             )
                         }
                         else -> {
@@ -448,5 +457,46 @@ class MainActivity : ComponentActivity() {
             }
             android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
         }
+    }
+
+    /** Renders the note to a PDF off the main thread, then opens the system share sheet. */
+    private fun exportNoteToPdf(
+        noteExport: com.abbas.note.core.model.NoteExport,
+        latinFont: com.abbas.note.core.model.settings.AppFontFamily,
+        persianFont: com.abbas.note.core.model.settings.PersianFont,
+    ) {
+        val isPersian = resources.configuration.locales.get(0).language == "fa"
+        Thread {
+            val typeface = com.abbas.notes.export.NotePdfExporter.resolveTypeface(
+                this, latinFont, persianFont, isPersian,
+            )
+            val file = com.abbas.notes.export.NotePdfExporter.export(applicationContext, noteExport, typeface)
+            runOnUiThread {
+                if (file != null) {
+                    sharePdf(file)
+                } else {
+                    android.widget.Toast.makeText(
+                        this,
+                        getString(com.abbas.note.feature.note.R.string.pdf_export_failed),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun sharePdf(file: java.io.File) {
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(
+            android.content.Intent.createChooser(
+                intent,
+                getString(com.abbas.note.feature.note.R.string.action_export_pdf),
+            ),
+        )
     }
 }

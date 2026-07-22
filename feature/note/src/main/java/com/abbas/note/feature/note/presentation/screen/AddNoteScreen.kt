@@ -66,6 +66,7 @@ import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
@@ -141,6 +142,7 @@ fun AddNoteScreen(
     noteId: Long? = null,
     defaultLabelName: String? = null,
     onRequestUpgrade: () -> Unit = {},
+    onExportPdf: (com.abbas.note.core.model.NoteExport) -> Unit = {},
     viewModel: AddNoteViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -781,9 +783,33 @@ fun AddNoteScreen(
                     )
                 }
                 ListItem(
+                    headlineContent = { Text(stringResource(R.string.action_export_pdf)) },
+                    leadingContent = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        showMoreSheet = false
+                        if (!isPro) {
+                            proDialogFeature = "pdf"
+                        } else {
+                            val body = android.text.Html
+                                .fromHtml(uiState.content, android.text.Html.FROM_HTML_MODE_COMPACT)
+                                .toString()
+                                .trim()
+                            onExportPdf(
+                                com.abbas.note.core.model.NoteExport(
+                                    title = uiState.title,
+                                    body = body,
+                                    images = uiState.photos.map {
+                                        com.abbas.note.core.model.NoteExport.Image(it.path, it.subtitle)
+                                    },
+                                )
+                            )
+                        }
+                    }
+                )
+                ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
-                    modifier = Modifier.clickable { 
+                    modifier = Modifier.clickable {
                         showMoreSheet = false
                         showLabelsSheet = true
                     }
@@ -863,10 +889,10 @@ fun AddNoteScreen(
     }
 
     if (proDialogFeature != null) {
-        val message = if (proDialogFeature == "voice") {
-            stringResource(R.string.pro_dialog_message_voice)
-        } else {
-            stringResource(R.string.pro_dialog_message_photo)
+        val message = when (proDialogFeature) {
+            "voice" -> stringResource(R.string.pro_dialog_message_voice)
+            "pdf" -> stringResource(R.string.pro_dialog_message_pdf)
+            else -> stringResource(R.string.pro_dialog_message_photo)
         }
         AlertDialog(
             onDismissRequest = { proDialogFeature = null },

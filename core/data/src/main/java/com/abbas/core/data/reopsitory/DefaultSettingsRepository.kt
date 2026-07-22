@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.abbas.note.core.model.settings.AppFontFamily
 import com.abbas.note.core.model.settings.AppLanguage
+import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,7 +30,8 @@ val Context.userSettingsDataStore: DataStore<Preferences> by preferencesDataStor
 /** Preference keys. Kept public so early-startup readers can reuse them. */
 object SettingsKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
-    val FONT_FAMILY = stringPreferencesKey("font_family")
+    val LATIN_FONT = stringPreferencesKey("latin_font")
+    val PERSIAN_FONT = stringPreferencesKey("persian_font")
     val LANGUAGE_TAG = stringPreferencesKey("language_tag")
     val SHARING_ENABLED = booleanPreferencesKey("sharing_enabled")
     val SHOW_NOTE_DESCRIPTION = booleanPreferencesKey("show_note_description")
@@ -51,8 +53,12 @@ class DefaultSettingsRepository @Inject constructor(
         dataStore.edit { it[SettingsKeys.THEME_MODE] = themeMode.name }
     }
 
-    override suspend fun setFontFamily(fontFamily: AppFontFamily) {
-        dataStore.edit { it[SettingsKeys.FONT_FAMILY] = fontFamily.name }
+    override suspend fun setLatinFont(font: AppFontFamily) {
+        dataStore.edit { it[SettingsKeys.LATIN_FONT] = font.name }
+    }
+
+    override suspend fun setPersianFont(font: PersianFont) {
+        dataStore.edit { it[SettingsKeys.PERSIAN_FONT] = font.name }
     }
 
     override suspend fun setLanguageTag(tag: String) {
@@ -81,7 +87,8 @@ fun Preferences.toUserSettings(): UserSettings {
     val defaults = UserSettings.DEFAULT
     return UserSettings(
         themeMode = ThemeMode.fromName(this[SettingsKeys.THEME_MODE]),
-        fontFamily = AppFontFamily.fromName(this[SettingsKeys.FONT_FAMILY]),
+        latinFont = AppFontFamily.fromName(this[SettingsKeys.LATIN_FONT]),
+        persianFont = PersianFont.fromName(this[SettingsKeys.PERSIAN_FONT]),
         languageTag = this[SettingsKeys.LANGUAGE_TAG] ?: AppLanguage.DEFAULT.tag,
         sharingEnabled = this[SettingsKeys.SHARING_ENABLED] ?: defaults.sharingEnabled,
         showNoteDescription = this[SettingsKeys.SHOW_NOTE_DESCRIPTION] ?: defaults.showNoteDescription,

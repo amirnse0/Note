@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.core.model.settings.AppFontFamily
 import com.abbas.note.core.model.settings.AppLanguage
+import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
 import com.abbas.note.feature.note.R
@@ -56,7 +57,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     settings: UserSettings,
     onThemeChange: (ThemeMode) -> Unit,
-    onFontChange: (AppFontFamily) -> Unit,
+    onLatinFontChange: (AppFontFamily) -> Unit,
+    onPersianFontChange: (PersianFont) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onSharingChange: (Boolean) -> Unit,
     onShowDescriptionChange: (Boolean) -> Unit,
@@ -66,7 +68,8 @@ fun SettingsScreen(
 ) {
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
-    var showFontDialog by remember { mutableStateOf(false) }
+    var showLatinFontDialog by remember { mutableStateOf(false) }
+    var showPersianFontDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -106,9 +109,15 @@ fun SettingsScreen(
             )
             ListItem(
                 leadingContent = { Icon(Icons.Outlined.FormatSize, contentDescription = null) },
-                headlineContent = { Text(stringResource(R.string.settings_font)) },
-                supportingContent = { Text(stringResource(fontLabel(settings.fontFamily))) },
-                modifier = Modifier.clickable { showFontDialog = true },
+                headlineContent = { Text(stringResource(R.string.settings_font_latin)) },
+                supportingContent = { Text(stringResource(fontLabel(settings.latinFont))) },
+                modifier = Modifier.clickable { showLatinFontDialog = true },
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.FormatSize, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_font_persian)) },
+                supportingContent = { Text(stringResource(persianFontLabel(settings.persianFont))) },
+                modifier = Modifier.clickable { showPersianFontDialog = true },
             )
 
             HorizontalDivider()
@@ -177,17 +186,31 @@ fun SettingsScreen(
         )
     }
 
-    if (showFontDialog) {
+    if (showLatinFontDialog) {
         SettingsChoiceDialog(
-            title = stringResource(R.string.settings_font),
+            title = stringResource(R.string.settings_font_latin),
             options = AppFontFamily.entries,
-            selected = settings.fontFamily,
+            selected = settings.latinFont,
             label = { stringResource(fontLabel(it)) },
             onSelected = {
-                onFontChange(it)
-                showFontDialog = false
+                onLatinFontChange(it)
+                showLatinFontDialog = false
             },
-            onDismiss = { showFontDialog = false },
+            onDismiss = { showLatinFontDialog = false },
+        )
+    }
+
+    if (showPersianFontDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_font_persian),
+            options = PersianFont.entries,
+            selected = settings.persianFont,
+            label = { stringResource(persianFontLabel(it)) },
+            onSelected = {
+                onPersianFontChange(it)
+                showPersianFontDialog = false
+            },
+            onDismiss = { showPersianFontDialog = false },
         )
     }
 }
@@ -308,7 +331,15 @@ private fun themeLabel(themeMode: ThemeMode): Int = when (themeMode) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
-    ThemeMode.CUSTOM -> R.string.theme_custom
+    ThemeMode.EMERALD -> R.string.theme_emerald
+    ThemeMode.OCEAN -> R.string.theme_ocean
+    ThemeMode.SUNSET -> R.string.theme_sunset
+    ThemeMode.ROSE -> R.string.theme_rose
+    ThemeMode.VIOLET -> R.string.theme_violet
+    ThemeMode.AMBER -> R.string.theme_amber
+    ThemeMode.FOREST -> R.string.theme_forest
+    ThemeMode.CRIMSON -> R.string.theme_crimson
+    ThemeMode.SLATE -> R.string.theme_slate
 }
 
 private fun fontLabel(fontFamily: AppFontFamily): Int = when (fontFamily) {
@@ -322,6 +353,15 @@ private fun fontLabel(fontFamily: AppFontFamily): Int = when (fontFamily) {
     AppFontFamily.MONTSERRAT -> R.string.font_montserrat
 }
 
+private fun persianFontLabel(font: PersianFont): Int = when (font) {
+    PersianFont.SYSTEM -> R.string.font_system
+    PersianFont.VAZIRMATN -> R.string.font_vazirmatn
+    PersianFont.NOTO_NASKH_ARABIC -> R.string.font_noto_naskh
+    PersianFont.MARKAZI_TEXT -> R.string.font_markazi
+    PersianFont.AMIRI -> R.string.font_amiri
+    PersianFont.GULZAR -> R.string.font_gulzar
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
@@ -329,7 +369,8 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             settings = UserSettings.DEFAULT,
             onThemeChange = {},
-            onFontChange = {},
+            onLatinFontChange = {},
+            onPersianFontChange = {},
             onLanguageChange = {},
             onSharingChange = {},
             onShowDescriptionChange = {},

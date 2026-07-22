@@ -84,7 +84,8 @@
     <string name="settings_notes_section">Notes</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_font">Font</string>
+    <string name="settings_font_latin">Latin font</string>
+    <string name="settings_font_persian">Persian font</string>
     <string name="settings_sharing">Share notes</string>
     <string name="settings_sharing_summary">Allow sending notes to other apps</string>
     <string name="settings_show_description">Show note preview</string>
@@ -96,7 +97,15 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_custom">Custom (Emerald)</string>
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_violet">Violet</string>
+    <string name="theme_amber">Amber</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_crimson">Crimson</string>
+    <string name="theme_slate">Slate</string>
 
     <string name="font_system">System default</string>
     <string name="font_serif">Serif</string>
@@ -106,6 +115,11 @@
     <string name="font_roboto">Roboto</string>
     <string name="font_lora">Lora</string>
     <string name="font_montserrat">Montserrat</string>
+    <string name="font_vazirmatn">Vazirmatn</string>
+    <string name="font_noto_naskh">Noto Naskh Arabic</string>
+    <string name="font_markazi">Markazi Text</string>
+    <string name="font_amiri">Amiri</string>
+    <string name="font_gulzar">Gulzar</string>
 
     <string name="language_system">System default</string>
     <string name="language_english">English</string>
@@ -125,6 +139,9 @@
     <string name="pro_purchase_canceled">Purchase canceled</string>
     <string name="pro_purchase_failed">Purchase failed. Please try again.</string>
     <string name="pro_billing_unavailable">Cafe Bazaar billing is unavailable. Make sure Bazaar is installed.</string>
+    <string name="pro_dialog_message_pdf">Exporting a note as PDF is a Pro feature. Subscribe to unlock it.</string>
+    <string name="action_export_pdf">Export as PDF</string>
+    <string name="pdf_export_failed">Couldn\'t create the PDF</string>
 
     <!-- Delete picture -->
     <string name="delete_picture_title">Delete picture?</string>

@@ -83,7 +83,8 @@
     <string name="settings_notes_section">یادداشت‌ها</string>
     <string name="settings_language">زبان</string>
     <string name="settings_theme">پوسته</string>
-    <string name="settings_font">قلم</string>
+    <string name="settings_font_latin">قلم لاتین</string>
+    <string name="settings_font_persian">قلم فارسی</string>
     <string name="settings_sharing">اشتراک‌گذاری یادداشت‌ها</string>
     <string name="settings_sharing_summary">اجازه ارسال یادداشت‌ها به برنامه‌های دیگر</string>
     <string name="settings_show_description">نمایش پیش‌نمایش یادداشت</string>
@@ -95,7 +96,15 @@
     <string name="theme_system">پیش‌فرض سیستم</string>
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>
-    <string name="theme_custom">سفارشی (زمردی)</string>
+    <string name="theme_emerald">زمردی</string>
+    <string name="theme_ocean">اقیانوسی</string>
+    <string name="theme_sunset">غروب</string>
+    <string name="theme_rose">رز</string>
+    <string name="theme_violet">بنفش</string>
+    <string name="theme_amber">کهربایی</string>
+    <string name="theme_forest">جنگلی</string>
+    <string name="theme_crimson">زرشکی</string>
+    <string name="theme_slate">سنگی</string>
 
     <string name="font_system">پیش‌فرض سیستم</string>
     <string name="font_serif">سریف</string>
@@ -105,6 +114,11 @@
     <string name="font_roboto">Roboto</string>
     <string name="font_lora">Lora</string>
     <string name="font_montserrat">Montserrat</string>
+    <string name="font_vazirmatn">وزیرمتن</string>
+    <string name="font_noto_naskh">نوتو نسخ عربی</string>
+    <string name="font_markazi">مرکزی</string>
+    <string name="font_amiri">امیری</string>
+    <string name="font_gulzar">گلزار</string>
 
     <string name="language_system">پیش‌فرض سیستم</string>
     <string name="language_english">English</string>
@@ -124,6 +138,9 @@
     <string name="pro_purchase_canceled">خرید لغو شد</string>
     <string name="pro_purchase_failed">خرید ناموفق بود. لطفاً دوباره تلاش کنید.</string>
     <string name="pro_billing_unavailable">پرداخت کافه‌بازار در دسترس نیست. مطمئن شوید که بازار نصب است.</string>
+    <string name="pro_dialog_message_pdf">خروجی PDF گرفتن از یادداشت یک قابلیت ویژه (Pro) است. برای فعال‌سازی اشتراک تهیه کنید.</string>
+    <string name="action_export_pdf">خروجی PDF</string>
+    <string name="pdf_export_failed">ساخت PDF ممکن نشد</string>
 
     <!-- Delete picture -->
     <string name="delete_picture_title">تصویر حذف شود؟</string>

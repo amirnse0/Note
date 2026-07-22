@@ -85,7 +85,8 @@
     <string name="settings_notes_section">Заметки</string>
     <string name="settings_language">Язык</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_font">Шрифт</string>
+    <string name="settings_font_latin">Латинский шрифт</string>
+    <string name="settings_font_persian">Персидский шрифт</string>
     <string name="settings_sharing">Делиться заметками</string>
     <string name="settings_sharing_summary">Разрешить отправку заметок в другие приложения</string>
     <string name="settings_show_description">Показывать превью заметки</string>
@@ -97,7 +98,15 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
-    <string name="theme_custom">Своя (Изумруд)</string>
+    <string name="theme_emerald">Изумруд</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_sunset">Закат</string>
+    <string name="theme_rose">Роза</string>
+    <string name="theme_violet">Фиолет</string>
+    <string name="theme_amber">Янтарь</string>
+    <string name="theme_forest">Лес</string>
+    <string name="theme_crimson">Багровый</string>
+    <string name="theme_slate">Графит</string>
 
     <string name="font_system">Системный</string>
     <string name="font_serif">С засечками</string>
@@ -107,6 +116,11 @@
     <string name="font_roboto">Roboto</string>
     <string name="font_lora">Lora</string>
     <string name="font_montserrat">Montserrat</string>
+    <string name="font_vazirmatn">Vazirmatn</string>
+    <string name="font_noto_naskh">Noto Naskh Arabic</string>
+    <string name="font_markazi">Markazi Text</string>
+    <string name="font_amiri">Amiri</string>
+    <string name="font_gulzar">Gulzar</string>
 
     <string name="language_system">Системный</string>
     <string name="language_english">English</string>
@@ -126,6 +140,9 @@
     <string name="pro_purchase_canceled">Покупка отменена</string>
     <string name="pro_purchase_failed">Не удалось совершить покупку. Попробуйте ещё раз.</string>
     <string name="pro_billing_unavailable">Оплата через Cafe Bazaar недоступна. Убедитесь, что приложение Bazaar установлено.</string>
+    <string name="pro_dialog_message_pdf">Экспорт заметки в PDF — функция Pro. Оформите подписку, чтобы разблокировать её.</string>
+    <string name="action_export_pdf">Экспорт в PDF</string>
+    <string name="pdf_export_failed">Не удалось создать PDF</string>
 
     <!-- Delete picture -->
     <string name="delete_picture_title">Удалить изображение?</string>

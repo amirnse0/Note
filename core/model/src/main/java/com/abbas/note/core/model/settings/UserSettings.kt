@@ -3,8 +3,9 @@ package com.abbas.note.core.model.settings
 /**
  * All user-configurable preferences, persisted by the settings repository.
  *
- * @param themeMode visual theme (system / light / dark / custom).
- * @param fontFamily typography font family.
+ * @param themeMode visual theme (system / light / dark / a named color theme).
+ * @param latinFont typography font used for Latin (non-Persian) languages.
+ * @param persianFont typography font used when the app language is Persian.
  * @param languageTag BCP-47 tag of the selected language ("" = follow system).
  * @param sharingEnabled whether the "Send / share note" action is available.
  * @param showNoteDescription whether the note body preview is shown on Home cards.
@@ -12,7 +13,8 @@ package com.abbas.note.core.model.settings
  */
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
-    val fontFamily: AppFontFamily = AppFontFamily.DEFAULT,
+    val latinFont: AppFontFamily = AppFontFamily.DEFAULT,
+    val persianFont: PersianFont = PersianFont.DEFAULT,
     val languageTag: String = AppLanguage.DEFAULT.tag,
     val sharingEnabled: Boolean = true,
     val showNoteDescription: Boolean = true,

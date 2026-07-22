@@ -5,6 +5,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.googlefonts.GoogleFont
 import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.notes.R
 
 /**
@@ -43,4 +44,14 @@ fun AppFontFamily.toFontFamily(): FontFamily = when (this) {
     AppFontFamily.ROBOTO -> downloadableFamily("Roboto")
     AppFontFamily.LORA -> downloadableFamily("Lora")
     AppFontFamily.MONTSERRAT -> downloadableFamily("Montserrat")
+}
+
+/** Resolves a Persian [PersianFont] into a Compose [FontFamily] (downloadable Persian fonts). */
+fun PersianFont.toFontFamily(): FontFamily = when (this) {
+    PersianFont.SYSTEM -> FontFamily.Default
+    PersianFont.VAZIRMATN -> downloadableFamily("Vazirmatn")
+    PersianFont.NOTO_NASKH_ARABIC -> downloadableFamily("Noto Naskh Arabic")
+    PersianFont.MARKAZI_TEXT -> downloadableFamily("Markazi Text")
+    PersianFont.AMIRI -> downloadableFamily("Amiri")
+    PersianFont.GULZAR -> downloadableFamily("Gulzar")
 }

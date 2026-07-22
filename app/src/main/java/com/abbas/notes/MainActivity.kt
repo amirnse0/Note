@@ -101,6 +101,20 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
                 val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
 
+                // System back: close the drawer if open, otherwise return to the notes list (home)
+                // from any other screen instead of exiting the app. Only the notes list (with the
+                // drawer closed) lets back exit. The note editor keeps its own back handling (save),
+                // which takes precedence while it is on screen.
+                androidx.activity.compose.BackHandler(
+                    enabled = drawerState.isOpen || currentRoute != DrawerRoute.Notes
+                ) {
+                    if (drawerState.isOpen) {
+                        scope.launch { drawerState.close() }
+                    } else {
+                        currentRoute = DrawerRoute.Notes
+                    }
+                }
+
                 val homeViewModel: com.abbas.note.feature.note.presentation.screen.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
                 val trashViewModel: com.abbas.note.feature.note.presentation.screen.TrashViewModel = androidx.hilt.navigation.compose.hiltViewModel()
                 val allNotes by homeViewModel.notes.collectAsStateWithLifecycle()

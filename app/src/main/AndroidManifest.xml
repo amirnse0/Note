@@ -5,9 +5,6 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Cafe Bazaar in-app billing -->
-    <uses-permission android:name="com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR" />
-
     <!-- Android 11+ package visibility so Poolakey can bind to the Bazaar billing service -->
     <queries>
         <package android:name="com.farsitel.bazaar" />

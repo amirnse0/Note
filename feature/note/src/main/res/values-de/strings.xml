@@ -142,6 +142,24 @@
     <string name="action_export_pdf">Als PDF exportieren</string>
     <string name="pdf_export_failed">PDF konnte nicht erstellt werden</string>
 
+    <!-- Folders -->
+    <string name="drawer_folders">Ordner</string>
+    <string name="folders_title">Ordner</string>
+    <string name="folder_new">Neuer Ordner</string>
+    <string name="folder_name_hint">Ordnername</string>
+    <string name="folder_create">Erstellen</string>
+    <string name="folder_rename_title">Ordner umbenennen</string>
+    <string name="folder_rename">Umbenennen</string>
+    <string name="folder_delete_title">Ordner löschen?</string>
+    <string name="folder_delete_message">Der Ordner und seine Unterordner werden entfernt. Ihre Notizen werden verschoben, nicht gelöscht.</string>
+    <string name="folder_delete_confirm">Löschen</string>
+    <string name="folder_dialog_cancel">Abbrechen</string>
+    <string name="folders_empty">Dieser Ordner ist leer</string>
+    <string name="folder_new_note">Neue Notiz in diesem Ordner</string>
+    <string name="action_move_to_folder">In Ordner verschieben</string>
+    <string name="folder_none">Kein Ordner</string>
+    <string name="note_moved">Notiz verschoben</string>
+
     <!-- Delete picture -->
     <string name="delete_picture_title">Bild löschen?</string>
     <string name="delete_picture_message">Dieses Bild wird aus der Notiz entfernt.</string>

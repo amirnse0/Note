@@ -48,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatClear
@@ -65,6 +66,9 @@ import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -141,6 +145,7 @@ fun AddNoteScreen(
     onShowSnackbar: (String) -> Unit = {},
     noteId: Long? = null,
     defaultLabelName: String? = null,
+    folderId: Long = com.abbas.note.core.model.ROOT_FOLDER_ID,
     onRequestUpgrade: () -> Unit = {},
     onExportPdf: (com.abbas.note.core.model.NoteExport) -> Unit = {},
     viewModel: AddNoteViewModel = hiltViewModel()
@@ -153,6 +158,10 @@ fun AddNoteScreen(
 
     val proViewModel: ProViewModel = hiltViewModel()
     val isPro by proViewModel.isPro.collectAsStateWithLifecycle()
+
+    val folderViewModel: FolderViewModel = hiltViewModel()
+    val allFolders by folderViewModel.allFolders.collectAsStateWithLifecycle()
+    var showMoveFolderDialog by remember { mutableStateOf(false) }
 
     // Set when a free user hits a Pro-only limit; shows the upgrade dialog.
     var proDialogFeature by remember { mutableStateOf<String?>(null) }
@@ -185,8 +194,12 @@ fun AddNoteScreen(
         viewModel.reset()
         if (noteId != null) {
             viewModel.initialize(noteId)
-        } else if (defaultLabelName != null) {
-            viewModel.preSelectLabelByName(defaultLabelName)
+        } else {
+            // New note: put it in the folder it was created from, and pre-select a label if any.
+            viewModel.setNoteFolder(folderId)
+            if (defaultLabelName != null) {
+                viewModel.preSelectLabelByName(defaultLabelName)
+            }
         }
         focusRequester.requestFocus()
     }
@@ -807,6 +820,14 @@ fun AddNoteScreen(
                     }
                 )
                 ListItem(
+                    headlineContent = { Text(stringResource(R.string.action_move_to_folder)) },
+                    leadingContent = { Icon(Icons.Outlined.DriveFileMove, contentDescription = null) },
+                    modifier = Modifier.clickable {
+                        showMoreSheet = false
+                        showMoveFolderDialog = true
+                    }
+                )
+                ListItem(
                     headlineContent = { Text(stringResource(R.string.action_labels)) },
                     leadingContent = { Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null) },
                     modifier = Modifier.clickable {
@@ -910,6 +931,55 @@ fun AddNoteScreen(
             dismissButton = {
                 TextButton(onClick = { proDialogFeature = null }) {
                     Text(stringResource(R.string.pro_dialog_later))
+                }
+            }
+        )
+    }
+
+    if (showMoveFolderDialog) {
+        AlertDialog(
+            onDismissRequest = { showMoveFolderDialog = false },
+            title = { Text(stringResource(R.string.action_move_to_folder)) },
+            text = {
+                androidx.compose.foundation.layout.Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
+                    // "No folder" (root) option.
+                    ListItem(
+                        leadingContent = { Icon(Icons.Outlined.FolderOff, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.folder_none)) },
+                        trailingContent = {
+                            if (uiState.folderId == com.abbas.note.core.model.ROOT_FOLDER_ID) {
+                                Icon(Icons.Default.Check, contentDescription = null)
+                            }
+                        },
+                        modifier = Modifier.clickable {
+                            viewModel.setNoteFolder(com.abbas.note.core.model.ROOT_FOLDER_ID)
+                            showMoveFolderDialog = false
+                            onShowSnackbar(context.getString(R.string.note_moved))
+                        }
+                    )
+                    allFolders.forEach { folder ->
+                        ListItem(
+                            leadingContent = { Icon(Icons.Outlined.Folder, contentDescription = null) },
+                            headlineContent = { Text(folder.name, maxLines = 1) },
+                            trailingContent = {
+                                if (uiState.folderId == folder.id) {
+                                    Icon(Icons.Default.Check, contentDescription = null)
+                                }
+                            },
+                            modifier = Modifier.clickable {
+                                viewModel.setNoteFolder(folder.id)
+                                showMoveFolderDialog = false
+                                onShowSnackbar(context.getString(R.string.note_moved))
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showMoveFolderDialog = false }) {
+                    Text(stringResource(R.string.settings_close))
                 }
             }
         )

@@ -24,6 +24,9 @@ interface FolderDao {
     @Query("SELECT * FROM folder WHERE parent_folder_id = :parentFolderId")
     fun getChildFolders(parentFolderId: Long): Flow<List<FolderEntity>>
 
+    @Query("SELECT * FROM folder ORDER BY name COLLATE NOCASE ASC")
+    fun getAllFolders(): Flow<List<FolderEntity>>
+
     @Delete
     suspend fun deleteRawFolder(folder: FolderEntity): Int
 

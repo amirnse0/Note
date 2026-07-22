@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.DrawerState
@@ -36,13 +37,19 @@ import com.abbas.note.feature.note.R
 
 sealed interface DrawerRoute {
     data object Notes : DrawerRoute
+    data object Folders : DrawerRoute
     data class Label(val name: String) : DrawerRoute
     data object Archive : DrawerRoute
     data object Trash : DrawerRoute
     data class EditLabels(val startInCreateMode: Boolean) : DrawerRoute
     data object Settings : DrawerRoute
     data object AboutUs : DrawerRoute
-    data class AddNote(val noteId: Long? = null, val defaultLabelName: String? = null) : DrawerRoute
+    data class AddNote(
+        val noteId: Long? = null,
+        val defaultLabelName: String? = null,
+        val folderId: Long = com.abbas.note.core.model.ROOT_FOLDER_ID,
+        val fromFolders: Boolean = false,
+    ) : DrawerRoute
 }
 
 @Composable
@@ -52,6 +59,7 @@ fun NoteNavigationDrawer(
     labels: List<String>,
     onLabelClick: (String) -> Unit,
     onNotesClick: () -> Unit,
+    onFoldersClick: () -> Unit,
     onEditLabelsClick: () -> Unit,
     onCreateLabelClick: () -> Unit,
     onArchiveClick: () -> Unit,
@@ -82,6 +90,16 @@ fun NoteNavigationDrawer(
                             selected = currentRoute == DrawerRoute.Notes,
                             onClick = onNotesClick,
                             icon = { Icon(Icons.Outlined.Lightbulb, contentDescription = null) },
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                    }
+
+                    item {
+                        NavigationDrawerItem(
+                            label = { Text(stringResource(R.string.drawer_folders)) },
+                            selected = currentRoute == DrawerRoute.Folders,
+                            onClick = onFoldersClick,
+                            icon = { Icon(Icons.Outlined.Folder, contentDescription = null) },
                             modifier = Modifier.padding(horizontal = 12.dp)
                         )
                     }
@@ -195,6 +213,7 @@ fun NoteNavigationDrawerNoLabelsPreview() {
             labels = emptyList(),
             onLabelClick = {},
             onNotesClick = {},
+            onFoldersClick = {},
             onEditLabelsClick = {},
             onCreateLabelClick = {},
             onArchiveClick = {},
@@ -217,6 +236,7 @@ fun NoteNavigationDrawerWithLabelsPreview() {
             labels = listOf("Personal", "Work", "Ideas"),
             onLabelClick = {},
             onNotesClick = {},
+            onFoldersClick = {},
             onEditLabelsClick = {},
             onCreateLabelClick = {},
             onArchiveClick = {},

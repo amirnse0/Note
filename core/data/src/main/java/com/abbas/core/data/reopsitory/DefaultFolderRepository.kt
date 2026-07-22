@@ -17,6 +17,12 @@ class DefaultFolderRepository @Inject constructor(
         }
     }
 
+    override fun getAllFolders(): Flow<List<Folder>> {
+        return folderDao.getAllFolders().map { folderEntities ->
+            folderEntities.map { it.asExternalModel() }
+        }
+    }
+
     override suspend fun getFolderById(id: Int): Folder? {
         return folderDao.getFolderById(id.toLong())?.asExternalModel()
     }

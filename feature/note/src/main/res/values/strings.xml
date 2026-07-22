@@ -143,6 +143,24 @@
     <string name="action_export_pdf">Export as PDF</string>
     <string name="pdf_export_failed">Couldn\'t create the PDF</string>
 
+    <!-- Folders -->
+    <string name="drawer_folders">Folders</string>
+    <string name="folders_title">Folders</string>
+    <string name="folder_new">New folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="folder_create">Create</string>
+    <string name="folder_rename_title">Rename folder</string>
+    <string name="folder_rename">Rename</string>
+    <string name="folder_delete_title">Delete folder?</string>
+    <string name="folder_delete_message">The folder and its subfolders are removed. Their notes are moved out, not deleted.</string>
+    <string name="folder_delete_confirm">Delete</string>
+    <string name="folder_dialog_cancel">Cancel</string>
+    <string name="folders_empty">This folder is empty</string>
+    <string name="folder_new_note">New note in this folder</string>
+    <string name="action_move_to_folder">Move to folder</string>
+    <string name="folder_none">No folder</string>
+    <string name="note_moved">Note moved</string>
+
     <!-- Delete picture -->
     <string name="delete_picture_title">Delete picture?</string>
     <string name="delete_picture_message">This picture will be removed from the note.</string>

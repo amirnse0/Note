@@ -44,7 +44,8 @@ data class AddNoteUiState(
     val checklist: List<ChecklistItem> = emptyList(),
     val photos: List<Photo> = emptyList(),
     val voices: List<Voice> = emptyList(),
-    val status: NoteStatus = NoteStatus.NORMAL
+    val status: NoteStatus = NoteStatus.NORMAL,
+    val folderId: Long = com.abbas.note.core.model.ROOT_FOLDER_ID
 )
 
 enum class SaveResult {
@@ -104,7 +105,8 @@ class AddNoteViewModel @Inject constructor(
                     checklist = note.checklist,
                     photos = note.photos,
                     voices = note.voices,
-                    status = note.status
+                    status = note.status,
+                    folderId = note.folderId
                 )
                 _uiState.update {
                     it.copy(
@@ -116,7 +118,8 @@ class AddNoteViewModel @Inject constructor(
                         checklist = note.checklist,
                         photos = note.photos,
                         voices = note.voices,
-                        status = note.status
+                        status = note.status,
+                        folderId = note.folderId
                     )
                 }
                 richTextState.setHtml(note.content)
@@ -141,6 +144,12 @@ class AddNoteViewModel @Inject constructor(
 
     fun updateTitle(title: String) {
         _uiState.update { it.copy(title = title) }
+        isSaved = false
+    }
+
+    /** Sets the folder this note belongs to (used when creating a note in a folder, or moving it). */
+    fun setNoteFolder(folderId: Long) {
+        _uiState.update { it.copy(folderId = folderId) }
         isSaved = false
     }
 
@@ -340,6 +349,7 @@ class AddNoteViewModel @Inject constructor(
                             checklist = currentState.checklist,
                             photos = currentState.photos,
                             voices = currentState.voices,
+                            folderId = currentState.folderId,
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -357,6 +367,7 @@ class AddNoteViewModel @Inject constructor(
                             checklist = currentState.checklist,
                             photos = currentState.photos,
                             voices = currentState.voices,
+                            folderId = currentState.folderId,
                             status = NoteStatus.NORMAL
                         )
                         val noteId = addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -411,6 +422,7 @@ class AddNoteViewModel @Inject constructor(
                     checklist = currentState.checklist,
                     photos = currentState.photos,
                     voices = currentState.voices,
+                    folderId = currentState.folderId,
                     status = currentState.status
                 )
                 addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
@@ -440,6 +452,7 @@ class AddNoteViewModel @Inject constructor(
                             checklist = currentState.checklist,
                             photos = currentState.photos,
                             voices = currentState.voices,
+                            folderId = currentState.folderId,
                             status = NoteStatus.ARCHIVED
                         )
                         addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })

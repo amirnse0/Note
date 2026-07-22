@@ -172,6 +172,10 @@ class MainActivity : ComponentActivity() {
                         currentRoute = DrawerRoute.Notes
                         closeDrawer()
                     },
+                    onFoldersClick = {
+                        currentRoute = DrawerRoute.Folders
+                        closeDrawer()
+                    },
                     onEditLabelsClick = {
                         currentRoute = DrawerRoute.EditLabels(startInCreateMode = false)
                         closeDrawer()
@@ -285,6 +289,17 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
+                        DrawerRoute.Folders -> {
+                            com.abbas.note.feature.note.presentation.screen.FolderScreen(
+                                onOpenNote = { noteId ->
+                                    currentRoute = DrawerRoute.AddNote(noteId = noteId, fromFolders = true)
+                                },
+                                onCreateNote = { folderId ->
+                                    currentRoute = DrawerRoute.AddNote(folderId = folderId, fromFolders = true)
+                                },
+                                onMenuClick = { scope.launch { drawerState.open() } }
+                            )
+                        }
                         DrawerRoute.Settings -> {
                             com.abbas.note.feature.note.presentation.screen.SettingsScreen(
                                 settings = appSettings,
@@ -302,14 +317,16 @@ class MainActivity : ComponentActivity() {
                             val addNoteRoute = currentRoute as DrawerRoute.AddNote
                             val noteId = addNoteRoute.noteId
                             val defaultLabelName = addNoteRoute.defaultLabelName
+                            val fromFolders = addNoteRoute.fromFolders
                             com.abbas.note.feature.note.presentation.screen.AddNoteScreen(
                                 noteId = noteId,
                                 defaultLabelName = defaultLabelName,
+                                folderId = addNoteRoute.folderId,
                                 onBackClick = {
-                                    currentRoute = if (defaultLabelName != null) {
-                                        DrawerRoute.Label(defaultLabelName)
-                                    } else {
-                                        DrawerRoute.Notes
+                                    currentRoute = when {
+                                        fromFolders -> DrawerRoute.Folders
+                                        defaultLabelName != null -> DrawerRoute.Label(defaultLabelName)
+                                        else -> DrawerRoute.Notes
                                     }
                                 },
                                 onShowSnackbar = { message ->

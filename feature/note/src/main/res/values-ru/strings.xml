@@ -144,6 +144,24 @@
     <string name="action_export_pdf">Экспорт в PDF</string>
     <string name="pdf_export_failed">Не удалось создать PDF</string>
 
+    <!-- Folders -->
+    <string name="drawer_folders">Папки</string>
+    <string name="folders_title">Папки</string>
+    <string name="folder_new">Новая папка</string>
+    <string name="folder_name_hint">Имя папки</string>
+    <string name="folder_create">Создать</string>
+    <string name="folder_rename_title">Переименовать папку</string>
+    <string name="folder_rename">Переименовать</string>
+    <string name="folder_delete_title">Удалить папку?</string>
+    <string name="folder_delete_message">Папка и вложенные папки удаляются. Их заметки перемещаются наружу, а не удаляются.</string>
+    <string name="folder_delete_confirm">Удалить</string>
+    <string name="folder_dialog_cancel">Отмена</string>
+    <string name="folders_empty">Эта папка пуста</string>
+    <string name="folder_new_note">Новая заметка в этой папке</string>
+    <string name="action_move_to_folder">Переместить в папку</string>
+    <string name="folder_none">Без папки</string>
+    <string name="note_moved">Заметка перемещена</string>
+
     <!-- Delete picture -->
     <string name="delete_picture_title">Удалить изображение?</string>
     <string name="delete_picture_message">Это изображение будет удалено из заметки.</string>

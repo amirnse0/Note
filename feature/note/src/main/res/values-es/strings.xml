@@ -142,6 +142,24 @@
     <string name="action_export_pdf">Exportar como PDF</string>
     <string name="pdf_export_failed">No se pudo crear el PDF</string>
 
+    <!-- Folders -->
+    <string name="drawer_folders">Carpetas</string>
+    <string name="folders_title">Carpetas</string>
+    <string name="folder_new">Nueva carpeta</string>
+    <string name="folder_name_hint">Nombre de la carpeta</string>
+    <string name="folder_create">Crear</string>
+    <string name="folder_rename_title">Renombrar carpeta</string>
+    <string name="folder_rename">Renombrar</string>
+    <string name="folder_delete_title">¿Eliminar carpeta?</string>
+    <string name="folder_delete_message">La carpeta y sus subcarpetas se eliminan. Sus notas se mueven fuera, no se eliminan.</string>
+    <string name="folder_delete_confirm">Eliminar</string>
+    <string name="folder_dialog_cancel">Cancelar</string>
+    <string name="folders_empty">Esta carpeta está vacía</string>
+    <string name="folder_new_note">Nueva nota en esta carpeta</string>
+    <string name="action_move_to_folder">Mover a carpeta</string>
+    <string name="folder_none">Sin carpeta</string>
+    <string name="note_moved">Nota movida</string>
+
     <!-- Delete picture -->
     <string name="delete_picture_title">¿Eliminar imagen?</string>
     <string name="delete_picture_message">Esta imagen se quitará de la nota.</string>

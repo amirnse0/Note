@@ -93,6 +93,36 @@
     <string name="settings_preview_lines_summary">Número de líneas de texto mostradas en la vista previa de una nota</string>
     <string name="settings_close">Cerrar</string>
 
+    <!-- Seguridad / bloqueo de la aplicación -->
+    <string name="settings_security_section">Seguridad</string>
+    <string name="settings_app_lock">Bloqueo de la aplicación</string>
+    <string name="settings_app_lock_summary">Pedir un código cada vez que abras la aplicación</string>
+    <string name="settings_change_passcode">Cambiar el código</string>
+    <string name="settings_change_passcode_summary">Elige un PIN nuevo</string>
+    <string name="settings_biometric_unlock">Desbloquear con huella</string>
+    <string name="settings_biometric_unlock_summary">Usa tu huella o tu cara en lugar de escribir el código</string>
+
+    <string name="lock_title">Introduce tu código</string>
+    <string name="lock_subtitle">Tus notas están bloqueadas</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_wrong_passcode">Código incorrecto. Inténtalo de nuevo.</string>
+    <string name="lock_too_many_attempts">Demasiados intentos. Inténtalo en %1$d s.</string>
+    <string name="lock_use_biometric">Usar huella</string>
+    <string name="lock_use_passcode">Usar código</string>
+    <string name="lock_delete_digit">Borrar</string>
+    <string name="lock_biometric_title">Desbloquear Notas</string>
+    <string name="lock_biometric_subtitle">Confirma tu identidad para abrir tus notas</string>
+
+    <string name="passcode_enter_current">Introduce tu código actual</string>
+    <string name="passcode_enter_new">Elige un código nuevo</string>
+    <string name="passcode_confirm_new">Vuelve a introducir el código nuevo</string>
+    <string name="passcode_enter_to_disable">Introduce tu código para desactivar el bloqueo</string>
+    <string name="passcode_length_hint">De %1$d a %2$d dígitos</string>
+    <string name="passcode_mismatch">Los códigos no coinciden. Empieza de nuevo.</string>
+    <string name="passcode_continue">Continuar</string>
+    <string name="passcode_save">Guardar</string>
+    <string name="passcode_cancel">Cancelar</string>
+
     <string name="theme_system">Predeterminado del sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>

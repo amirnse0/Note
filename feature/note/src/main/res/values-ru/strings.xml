@@ -95,6 +95,36 @@
     <string name="settings_preview_lines_summary">Количество строк текста в превью заметки</string>
     <string name="settings_close">Закрыть</string>
 
+    <!-- Безопасность / блокировка приложения -->
+    <string name="settings_security_section">Безопасность</string>
+    <string name="settings_app_lock">Блокировка приложения</string>
+    <string name="settings_app_lock_summary">Запрашивать код при каждом открытии приложения</string>
+    <string name="settings_change_passcode">Изменить код</string>
+    <string name="settings_change_passcode_summary">Выберите новый PIN-код</string>
+    <string name="settings_biometric_unlock">Разблокировка отпечатком</string>
+    <string name="settings_biometric_unlock_summary">Используйте отпечаток или лицо вместо ввода кода</string>
+
+    <string name="lock_title">Введите код</string>
+    <string name="lock_subtitle">Ваши заметки заблокированы</string>
+    <string name="lock_unlock">Разблокировать</string>
+    <string name="lock_wrong_passcode">Неверный код. Попробуйте снова.</string>
+    <string name="lock_too_many_attempts">Слишком много попыток. Повторите через %1$d с.</string>
+    <string name="lock_use_biometric">Использовать отпечаток</string>
+    <string name="lock_use_passcode">Использовать код</string>
+    <string name="lock_delete_digit">Удалить</string>
+    <string name="lock_biometric_title">Разблокировать заметки</string>
+    <string name="lock_biometric_subtitle">Подтвердите личность, чтобы открыть заметки</string>
+
+    <string name="passcode_enter_current">Введите текущий код</string>
+    <string name="passcode_enter_new">Придумайте новый код</string>
+    <string name="passcode_confirm_new">Введите новый код ещё раз</string>
+    <string name="passcode_enter_to_disable">Введите код, чтобы отключить блокировку</string>
+    <string name="passcode_length_hint">От %1$d до %2$d цифр</string>
+    <string name="passcode_mismatch">Коды не совпадают. Начните заново.</string>
+    <string name="passcode_continue">Далее</string>
+    <string name="passcode_save">Сохранить</string>
+    <string name="passcode_cancel">Отмена</string>
+
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>

@@ -93,6 +93,36 @@
     <string name="settings_preview_lines_summary">تعداد خطوط متنی که در پیش‌نمایش یادداشت نمایش داده می‌شود</string>
     <string name="settings_close">بستن</string>
 
+    <!-- امنیت / قفل برنامه -->
+    <string name="settings_security_section">امنیت</string>
+    <string name="settings_app_lock">قفل برنامه</string>
+    <string name="settings_app_lock_summary">هر بار که برنامه را باز می‌کنید، رمز پرسیده شود</string>
+    <string name="settings_change_passcode">تغییر رمز</string>
+    <string name="settings_change_passcode_summary">انتخاب پین جدید</string>
+    <string name="settings_biometric_unlock">باز کردن با اثر انگشت</string>
+    <string name="settings_biometric_unlock_summary">به‌جای تایپ رمز، از اثر انگشت یا چهره استفاده کنید</string>
+
+    <string name="lock_title">رمز خود را وارد کنید</string>
+    <string name="lock_subtitle">یادداشت‌های شما قفل است</string>
+    <string name="lock_unlock">باز کردن قفل</string>
+    <string name="lock_wrong_passcode">رمز اشتباه است. دوباره تلاش کنید.</string>
+    <string name="lock_too_many_attempts">تلاش‌های بیش از حد. %1$d ثانیه دیگر دوباره تلاش کنید.</string>
+    <string name="lock_use_biometric">استفاده از اثر انگشت</string>
+    <string name="lock_use_passcode">استفاده از رمز</string>
+    <string name="lock_delete_digit">حذف</string>
+    <string name="lock_biometric_title">باز کردن قفل یادداشت‌ها</string>
+    <string name="lock_biometric_subtitle">برای باز کردن یادداشت‌ها هویت خود را تأیید کنید</string>
+
+    <string name="passcode_enter_current">رمز فعلی خود را وارد کنید</string>
+    <string name="passcode_enter_new">یک رمز جدید انتخاب کنید</string>
+    <string name="passcode_confirm_new">رمز جدید را دوباره وارد کنید</string>
+    <string name="passcode_enter_to_disable">برای غیرفعال کردن قفل، رمز خود را وارد کنید</string>
+    <string name="passcode_length_hint">%1$d تا %2$d رقم</string>
+    <string name="passcode_mismatch">رمزها یکسان نیستند. دوباره شروع کنید.</string>
+    <string name="passcode_continue">ادامه</string>
+    <string name="passcode_save">ذخیره</string>
+    <string name="passcode_cancel">لغو</string>
+
     <string name="theme_system">پیش‌فرض سیستم</string>
     <string name="theme_light">روشن</string>
     <string name="theme_dark">تیره</string>

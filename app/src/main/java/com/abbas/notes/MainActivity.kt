@@ -31,6 +31,8 @@ import com.abbas.note.feature.note.presentation.widget.DrawerRoute
 import com.abbas.note.feature.note.presentation.widget.HomeSearchBar
 import com.abbas.note.feature.note.presentation.widget.NoteNavigationDrawer
 import com.abbas.note.feature.note.presentation.widget.NotesListContent
+import com.abbas.note.feature.note.security.AppLockState
+import com.abbas.note.feature.note.security.LockScreen
 import com.abbas.notes.ui.theme.NotesTheme
 import com.abbas.notes.util.wrapWithLocale
 import com.abbas.notes.billing.BazaarBillingManager
@@ -83,7 +85,19 @@ class MainActivity : ComponentActivity() {
             // When the persisted language differs from what's applied, recreate to re-run attachBaseContext.
             LaunchedEffect(appSettings.languageTag) {
                 if (appSettings.languageTag != appliedLanguageTag) {
+                    // This recreate() triggers onStop, which must not be mistaken for the user
+                    // leaving the app and re-lock a session they already unlocked.
+                    AppLockState.keepUnlockedAcrossRecreate()
                     recreate()
+                }
+            }
+
+            // Block screenshots and hide the app content in the recents preview while a lock is set.
+            LaunchedEffect(appSettings.isAppLockActive) {
+                if (appSettings.isAppLockActive) {
+                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                 }
             }
 
@@ -92,6 +106,18 @@ class MainActivity : ComponentActivity() {
                 latinFont = appSettings.latinFont,
                 persianFont = appSettings.persianFont
             ) {
+                // Gate everything behind the passcode. Rendered inside the theme so the lock screen
+                // still honours the user's colors/fonts, and before any note data is composed.
+                if (appSettings.isAppLockActive && !AppLockState.isUnlocked) {
+                    LockScreen(
+                        passcodeHash = appSettings.passcodeHash,
+                        passcodeSalt = appSettings.passcodeSalt,
+                        biometricEnabled = appSettings.biometricUnlockEnabled,
+                        onUnlocked = { AppLockState.unlock() },
+                    )
+                    return@NotesTheme
+                }
+
                 var isGridView by remember { mutableStateOf(true) }
                 var currentRoute by remember { mutableStateOf<DrawerRoute>(DrawerRoute.Notes) }
                 var showSortSheet by remember { mutableStateOf(false) }
@@ -310,6 +336,15 @@ class MainActivity : ComponentActivity() {
                                 onSharingChange = { settingsViewModel.setSharingEnabled(it) },
                                 onShowDescriptionChange = { settingsViewModel.setShowNoteDescription(it) },
                                 onPreviewLinesChange = { settingsViewModel.setNotePreviewLines(it) },
+                                onPasscodeSet = {
+                                    settingsViewModel.setPasscode(it)
+                                    // The user just proved who they are, so treat this session as
+                                    // unlocked; otherwise turning the lock on would eject them to
+                                    // the lock screen straight away.
+                                    AppLockState.unlock()
+                                },
+                                onPasscodeCleared = { settingsViewModel.clearPasscode() },
+                                onBiometricUnlockChange = { settingsViewModel.setBiometricUnlockEnabled(it) },
                                 onBackClick = { currentRoute = DrawerRoute.Notes }
                             )
                         }
@@ -465,6 +500,17 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    /**
+     * Re-arm the lock the moment the app leaves the foreground. [isChangingConfigurations] keeps
+     * rotations and other config changes from counting as "the user left the app".
+     */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) {
+            AppLockState.lock()
         }
     }
 

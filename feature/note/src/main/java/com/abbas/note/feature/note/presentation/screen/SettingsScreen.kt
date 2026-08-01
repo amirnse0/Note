@@ -15,9 +15,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +54,9 @@ import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
 import com.abbas.note.feature.note.R
+import com.abbas.note.feature.note.security.BiometricHelper
+import com.abbas.note.feature.note.security.PasscodeConfirmDialog
+import com.abbas.note.feature.note.security.PasscodeSetupDialog
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +70,9 @@ fun SettingsScreen(
     onSharingChange: (Boolean) -> Unit,
     onShowDescriptionChange: (Boolean) -> Unit,
     onPreviewLinesChange: (Int) -> Unit,
+    onPasscodeSet: (String) -> Unit,
+    onPasscodeCleared: () -> Unit,
+    onBiometricUnlockChange: (Boolean) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,6 +80,11 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLatinFontDialog by remember { mutableStateOf(false) }
     var showPersianFontDialog by remember { mutableStateOf(false) }
+    var showPasscodeSetup by remember { mutableStateOf(false) }
+    var showPasscodeDisable by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val biometricHardwareAvailable = remember { BiometricHelper.isAvailable(context) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -154,8 +169,83 @@ fun SettingsScreen(
                 onLinesChange = onPreviewLinesChange,
             )
 
+            HorizontalDivider()
+            SettingsSectionHeader(stringResource(R.string.settings_security_section))
+
+            ListItem(
+                leadingContent = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                headlineContent = { Text(stringResource(R.string.settings_app_lock)) },
+                supportingContent = { Text(stringResource(R.string.settings_app_lock_summary)) },
+                trailingContent = {
+                    Switch(
+                        checked = settings.isAppLockActive,
+                        onCheckedChange = { enable ->
+                            if (enable) showPasscodeSetup = true else showPasscodeDisable = true
+                        },
+                    )
+                },
+                modifier = Modifier.clickable {
+                    if (settings.isAppLockActive) showPasscodeDisable = true else showPasscodeSetup = true
+                },
+            )
+
+            if (settings.isAppLockActive) {
+                ListItem(
+                    leadingContent = { Icon(Icons.Outlined.Password, contentDescription = null) },
+                    headlineContent = { Text(stringResource(R.string.settings_change_passcode)) },
+                    supportingContent = { Text(stringResource(R.string.settings_change_passcode_summary)) },
+                    modifier = Modifier.clickable { showPasscodeSetup = true },
+                )
+
+                if (biometricHardwareAvailable) {
+                    ListItem(
+                        leadingContent = { Icon(Icons.Outlined.Fingerprint, contentDescription = null) },
+                        headlineContent = { Text(stringResource(R.string.settings_biometric_unlock)) },
+                        supportingContent = {
+                            Text(stringResource(R.string.settings_biometric_unlock_summary))
+                        },
+                        trailingContent = {
+                            Switch(
+                                checked = settings.biometricUnlockEnabled,
+                                onCheckedChange = onBiometricUnlockChange,
+                            )
+                        },
+                        modifier = Modifier.clickable {
+                            onBiometricUnlockChange(!settings.biometricUnlockEnabled)
+                        },
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.padding(8.dp))
         }
+    }
+
+    if (showPasscodeSetup) {
+        PasscodeSetupDialog(
+            // Only prove knowledge of the old passcode when there actually is one.
+            requireCurrent = settings.hasPasscode,
+            currentHash = settings.passcodeHash,
+            currentSalt = settings.passcodeSalt,
+            onPasscodeSet = { newPasscode ->
+                onPasscodeSet(newPasscode)
+                showPasscodeSetup = false
+            },
+            onDismiss = { showPasscodeSetup = false },
+        )
+    }
+
+    if (showPasscodeDisable) {
+        PasscodeConfirmDialog(
+            title = stringResource(R.string.passcode_enter_to_disable),
+            currentHash = settings.passcodeHash,
+            currentSalt = settings.passcodeSalt,
+            onVerified = {
+                onPasscodeCleared()
+                showPasscodeDisable = false
+            },
+            onDismiss = { showPasscodeDisable = false },
+        )
     }
 
     if (showLanguageDialog) {
@@ -375,6 +465,9 @@ private fun SettingsScreenPreview() {
             onSharingChange = {},
             onShowDescriptionChange = {},
             onPreviewLinesChange = {},
+            onPasscodeSet = {},
+            onPasscodeCleared = {},
+            onBiometricUnlockChange = {},
             onBackClick = {},
         )
     }

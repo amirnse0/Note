@@ -57,4 +57,18 @@ class SettingsViewModel @Inject constructor(
     fun setNotePreviewLines(lines: Int) {
         viewModelScope.launch { settingsRepository.setNotePreviewLines(lines) }
     }
+
+    /** Stores a new passcode (hashed by the repository) and turns the app lock on. */
+    fun setPasscode(passcode: String) {
+        viewModelScope.launch { settingsRepository.setPasscode(passcode) }
+    }
+
+    /** Turns the app lock off and forgets the passcode. */
+    fun clearPasscode() {
+        viewModelScope.launch { settingsRepository.clearPasscode() }
+    }
+
+    fun setBiometricUnlockEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setBiometricUnlockEnabled(enabled) }
+    }
 }

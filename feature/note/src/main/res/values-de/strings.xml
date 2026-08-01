@@ -93,6 +93,36 @@
     <string name="settings_preview_lines_summary">Anzahl der Textzeilen in der Notizvorschau</string>
     <string name="settings_close">Schließen</string>
 
+    <!-- Sicherheit / App-Sperre -->
+    <string name="settings_security_section">Sicherheit</string>
+    <string name="settings_app_lock">App-Sperre</string>
+    <string name="settings_app_lock_summary">Bei jedem Öffnen der App nach einem Code fragen</string>
+    <string name="settings_change_passcode">Code ändern</string>
+    <string name="settings_change_passcode_summary">Neue PIN wählen</string>
+    <string name="settings_biometric_unlock">Mit Fingerabdruck entsperren</string>
+    <string name="settings_biometric_unlock_summary">Fingerabdruck oder Gesicht statt Code-Eingabe verwenden</string>
+
+    <string name="lock_title">Code eingeben</string>
+    <string name="lock_subtitle">Deine Notizen sind gesperrt</string>
+    <string name="lock_unlock">Entsperren</string>
+    <string name="lock_wrong_passcode">Falscher Code. Bitte erneut versuchen.</string>
+    <string name="lock_too_many_attempts">Zu viele Versuche. In %1$d s erneut versuchen.</string>
+    <string name="lock_use_biometric">Fingerabdruck verwenden</string>
+    <string name="lock_use_passcode">Code verwenden</string>
+    <string name="lock_delete_digit">Löschen</string>
+    <string name="lock_biometric_title">Notizen entsperren</string>
+    <string name="lock_biometric_subtitle">Bestätige deine Identität, um die Notizen zu öffnen</string>
+
+    <string name="passcode_enter_current">Aktuellen Code eingeben</string>
+    <string name="passcode_enter_new">Neuen Code wählen</string>
+    <string name="passcode_confirm_new">Neuen Code erneut eingeben</string>
+    <string name="passcode_enter_to_disable">Code eingeben, um die Sperre zu deaktivieren</string>
+    <string name="passcode_length_hint">%1$d bis %2$d Ziffern</string>
+    <string name="passcode_mismatch">Die Codes stimmen nicht überein. Bitte neu beginnen.</string>
+    <string name="passcode_continue">Weiter</string>
+    <string name="passcode_save">Speichern</string>
+    <string name="passcode_cancel">Abbrechen</string>
+
     <string name="theme_system">Systemstandard</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>

@@ -8,14 +8,17 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.abbas.note.core.model.security.PasscodeHasher
 import com.abbas.note.core.model.settings.AppFontFamily
 import com.abbas.note.core.model.settings.AppLanguage
 import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,6 +39,10 @@ object SettingsKeys {
     val SHARING_ENABLED = booleanPreferencesKey("sharing_enabled")
     val SHOW_NOTE_DESCRIPTION = booleanPreferencesKey("show_note_description")
     val NOTE_PREVIEW_LINES = intPreferencesKey("note_preview_lines")
+    val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
+    val PASSCODE_HASH = stringPreferencesKey("passcode_hash")
+    val PASSCODE_SALT = stringPreferencesKey("passcode_salt")
+    val BIOMETRIC_UNLOCK_ENABLED = booleanPreferencesKey("biometric_unlock_enabled")
 }
 
 @Singleton
@@ -80,6 +87,32 @@ class DefaultSettingsRepository @Inject constructor(
         )
         dataStore.edit { it[SettingsKeys.NOTE_PREVIEW_LINES] = clamped }
     }
+
+    override suspend fun setPasscode(passcode: String) {
+        // PBKDF2 is intentionally slow, so keep it off whatever (possibly main) dispatcher called us.
+        val (salt, hash) = withContext(Dispatchers.Default) {
+            val newSalt = PasscodeHasher.newSalt()
+            newSalt to PasscodeHasher.hash(passcode, newSalt)
+        }
+        dataStore.edit {
+            it[SettingsKeys.PASSCODE_SALT] = salt
+            it[SettingsKeys.PASSCODE_HASH] = hash
+            it[SettingsKeys.APP_LOCK_ENABLED] = true
+        }
+    }
+
+    override suspend fun clearPasscode() {
+        dataStore.edit {
+            it.remove(SettingsKeys.PASSCODE_HASH)
+            it.remove(SettingsKeys.PASSCODE_SALT)
+            it[SettingsKeys.APP_LOCK_ENABLED] = false
+            it[SettingsKeys.BIOMETRIC_UNLOCK_ENABLED] = false
+        }
+    }
+
+    override suspend fun setBiometricUnlockEnabled(enabled: Boolean) {
+        dataStore.edit { it[SettingsKeys.BIOMETRIC_UNLOCK_ENABLED] = enabled }
+    }
 }
 
 /** Maps raw preferences into a [UserSettings], falling back to defaults for missing/invalid values. */
@@ -94,5 +127,10 @@ fun Preferences.toUserSettings(): UserSettings {
         showNoteDescription = this[SettingsKeys.SHOW_NOTE_DESCRIPTION] ?: defaults.showNoteDescription,
         notePreviewLines = (this[SettingsKeys.NOTE_PREVIEW_LINES] ?: defaults.notePreviewLines)
             .coerceIn(UserSettings.MIN_PREVIEW_LINES, UserSettings.MAX_PREVIEW_LINES),
+        appLockEnabled = this[SettingsKeys.APP_LOCK_ENABLED] ?: defaults.appLockEnabled,
+        passcodeHash = this[SettingsKeys.PASSCODE_HASH] ?: defaults.passcodeHash,
+        passcodeSalt = this[SettingsKeys.PASSCODE_SALT] ?: defaults.passcodeSalt,
+        biometricUnlockEnabled = this[SettingsKeys.BIOMETRIC_UNLOCK_ENABLED]
+            ?: defaults.biometricUnlockEnabled,
     )
 }

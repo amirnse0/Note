@@ -94,6 +94,36 @@
     <string name="settings_preview_lines_summary">Number of text lines shown in a note preview</string>
     <string name="settings_close">Close</string>
 
+    <!-- Security / app lock -->
+    <string name="settings_security_section">Security</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_summary">Ask for a passcode every time you open the app</string>
+    <string name="settings_change_passcode">Change passcode</string>
+    <string name="settings_change_passcode_summary">Pick a new PIN</string>
+    <string name="settings_biometric_unlock">Unlock with fingerprint</string>
+    <string name="settings_biometric_unlock_summary">Use your fingerprint or face instead of typing the passcode</string>
+
+    <string name="lock_title">Enter your passcode</string>
+    <string name="lock_subtitle">Your notes are locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_wrong_passcode">Wrong passcode. Try again.</string>
+    <string name="lock_too_many_attempts">Too many attempts. Try again in %1$d s.</string>
+    <string name="lock_use_biometric">Use fingerprint</string>
+    <string name="lock_use_passcode">Use passcode</string>
+    <string name="lock_delete_digit">Delete</string>
+    <string name="lock_biometric_title">Unlock Notes</string>
+    <string name="lock_biometric_subtitle">Confirm your identity to open your notes</string>
+
+    <string name="passcode_enter_current">Enter your current passcode</string>
+    <string name="passcode_enter_new">Choose a new passcode</string>
+    <string name="passcode_confirm_new">Re-enter your new passcode</string>
+    <string name="passcode_enter_to_disable">Enter your passcode to turn the lock off</string>
+    <string name="passcode_length_hint">%1$d to %2$d digits</string>
+    <string name="passcode_mismatch">The passcodes did not match. Start again.</string>
+    <string name="passcode_continue">Continue</string>
+    <string name="passcode_save">Save</string>
+    <string name="passcode_cancel">Cancel</string>
+
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

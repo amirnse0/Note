@@ -28,4 +28,15 @@ interface SettingsRepository {
     suspend fun setShowNoteDescription(show: Boolean)
 
     suspend fun setNotePreviewLines(lines: Int)
+
+    /**
+     * Hashes [passcode] with a freshly generated salt, stores it and turns the app lock on.
+     * The raw passcode is never persisted.
+     */
+    suspend fun setPasscode(passcode: String)
+
+    /** Removes the stored passcode and turns the app lock (and biometric unlock) off. */
+    suspend fun clearPasscode()
+
+    suspend fun setBiometricUnlockEnabled(enabled: Boolean)
 }

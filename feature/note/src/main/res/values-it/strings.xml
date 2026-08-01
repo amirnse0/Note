@@ -93,6 +93,36 @@
     <string name="settings_preview_lines_summary">Numero di righe di testo mostrate nell\'anteprima di una nota</string>
     <string name="settings_close">Chiudi</string>
 
+    <!-- Sicurezza / blocco dell'app -->
+    <string name="settings_security_section">Sicurezza</string>
+    <string name="settings_app_lock">Blocco dell\'app</string>
+    <string name="settings_app_lock_summary">Chiedi un codice ogni volta che apri l\'app</string>
+    <string name="settings_change_passcode">Cambia codice</string>
+    <string name="settings_change_passcode_summary">Scegli un nuovo PIN</string>
+    <string name="settings_biometric_unlock">Sblocca con l\'impronta</string>
+    <string name="settings_biometric_unlock_summary">Usa l\'impronta o il volto invece di digitare il codice</string>
+
+    <string name="lock_title">Inserisci il codice</string>
+    <string name="lock_subtitle">Le tue note sono bloccate</string>
+    <string name="lock_unlock">Sblocca</string>
+    <string name="lock_wrong_passcode">Codice errato. Riprova.</string>
+    <string name="lock_too_many_attempts">Troppi tentativi. Riprova tra %1$d s.</string>
+    <string name="lock_use_biometric">Usa l\'impronta</string>
+    <string name="lock_use_passcode">Usa il codice</string>
+    <string name="lock_delete_digit">Elimina</string>
+    <string name="lock_biometric_title">Sblocca Note</string>
+    <string name="lock_biometric_subtitle">Conferma la tua identità per aprire le note</string>
+
+    <string name="passcode_enter_current">Inserisci il codice attuale</string>
+    <string name="passcode_enter_new">Scegli un nuovo codice</string>
+    <string name="passcode_confirm_new">Reinserisci il nuovo codice</string>
+    <string name="passcode_enter_to_disable">Inserisci il codice per disattivare il blocco</string>
+    <string name="passcode_length_hint">Da %1$d a %2$d cifre</string>
+    <string name="passcode_mismatch">I codici non coincidono. Ricomincia.</string>
+    <string name="passcode_continue">Continua</string>
+    <string name="passcode_save">Salva</string>
+    <string name="passcode_cancel">Annulla</string>
+
     <string name="theme_system">Predefinito di sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>

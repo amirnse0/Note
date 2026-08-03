@@ -83,8 +83,8 @@
     <string name="settings_notes_section">Notizen</string>
     <string name="settings_language">Sprache</string>
     <string name="settings_theme">Design</string>
-    <string name="settings_font_latin">Lateinische Schrift</string>
-    <string name="settings_font_persian">Persische Schrift</string>
+    <string name="settings_font">Schriftart</string>
+    <string name="font_sample_latin">Franz jagt im komplett verwahrlosten Taxi quer durch Bayern</string>
     <string name="settings_sharing">Notizen teilen</string>
     <string name="settings_sharing_summary">Das Senden von Notizen an andere Apps erlauben</string>
     <string name="settings_show_description">Notizvorschau anzeigen</string>

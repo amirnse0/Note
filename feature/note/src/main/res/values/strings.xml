@@ -84,8 +84,8 @@
     <string name="settings_notes_section">Notes</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_font_latin">Latin font</string>
-    <string name="settings_font_persian">Persian font</string>
+    <string name="settings_font">Font</string>
+    <string name="font_sample_latin">The quick brown fox jumps over the lazy dog</string>
     <string name="settings_sharing">Share notes</string>
     <string name="settings_sharing_summary">Allow sending notes to other apps</string>
     <string name="settings_show_description">Show note preview</string>
@@ -150,6 +150,36 @@
     <string name="font_markazi">Markazi Text</string>
     <string name="font_amiri">Amiri</string>
     <string name="font_gulzar">Gulzar</string>
+
+    <!-- Typeface names are brand names and stay identical in every language, so they are marked
+         non-translatable and live only here rather than being copied into each locale. -->
+    <string name="font_open_sans" translatable="false">Open Sans</string>
+    <string name="font_noto_serif" translatable="false">Noto Serif</string>
+    <string name="font_pt_sans" translatable="false">PT Sans</string>
+    <string name="font_pt_serif" translatable="false">PT Serif</string>
+    <string name="font_nunito" translatable="false">Nunito</string>
+    <string name="font_inter" translatable="false">Inter</string>
+    <string name="font_rubik" translatable="false">Rubik</string>
+    <string name="font_merriweather" translatable="false">Merriweather</string>
+    <string name="font_fira_sans" translatable="false">Fira Sans</string>
+    <string name="font_jetbrains_mono" translatable="false">JetBrains Mono</string>
+    <string name="font_playfair_display" translatable="false">Playfair Display</string>
+
+    <string name="font_noto_sans_arabic" translatable="false">Noto Sans Arabic</string>
+    <string name="font_scheherazade" translatable="false">Scheherazade New</string>
+    <string name="font_cairo" translatable="false">Cairo</string>
+    <string name="font_tajawal" translatable="false">Tajawal</string>
+    <string name="font_almarai" translatable="false">Almarai</string>
+    <string name="font_noto_kufi" translatable="false">Noto Kufi Arabic</string>
+    <string name="font_noto_nastaliq" translatable="false">Noto Nastaliq Urdu</string>
+    <string name="font_lalezar" translatable="false">Lalezar</string>
+    <string name="font_mirza" translatable="false">Mirza</string>
+    <string name="font_reem_kufi" translatable="false">Reem Kufi</string>
+    <string name="font_el_messiri" translatable="false">El Messiri</string>
+
+    <!-- Always Persian: this line previews Persian typefaces, so it must not be translated.
+         Includes the Persian-only letters پ چ ژ گ to expose fonts with incomplete coverage. -->
+    <string name="font_sample_persian" translatable="false">چند پژوهشگر گیاه‌شناس</string>
 
     <string name="language_system">System default</string>
     <string name="language_english">English</string>

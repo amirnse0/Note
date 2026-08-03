@@ -83,8 +83,8 @@
     <string name="settings_notes_section">Note</string>
     <string name="settings_language">Lingua</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_font_latin">Carattere latino</string>
-    <string name="settings_font_persian">Carattere persiano</string>
+    <string name="settings_font">Carattere</string>
+    <string name="font_sample_latin">Ma la volpe col suo balzo ha raggiunto il quieto Fido</string>
     <string name="settings_sharing">Condividi note</string>
     <string name="settings_sharing_summary">Consenti di inviare le note ad altre app</string>
     <string name="settings_show_description">Mostra anteprima della nota</string>

@@ -85,8 +85,8 @@
     <string name="settings_notes_section">Заметки</string>
     <string name="settings_language">Язык</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_font_latin">Латинский шрифт</string>
-    <string name="settings_font_persian">Персидский шрифт</string>
+    <string name="settings_font">Шрифт</string>
+    <string name="font_sample_latin">Съешь же ещё этих мягких французских булок да выпей чаю</string>
     <string name="settings_sharing">Делиться заметками</string>
     <string name="settings_sharing_summary">Разрешить отправку заметок в другие приложения</string>
     <string name="settings_show_description">Показывать превью заметки</string>

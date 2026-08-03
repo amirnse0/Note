@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -43,9 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.core.model.settings.AppFontFamily
@@ -75,16 +80,21 @@ fun SettingsScreen(
     onBiometricUnlockChange: (Boolean) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    latinFontResolver: (AppFontFamily) -> FontFamily = { FontFamily.Default },
+    persianFontResolver: (PersianFont) -> FontFamily = { FontFamily.Default },
 ) {
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
-    var showLatinFontDialog by remember { mutableStateOf(false) }
-    var showPersianFontDialog by remember { mutableStateOf(false) }
+    var showFontDialog by remember { mutableStateOf(false) }
     var showPasscodeSetup by remember { mutableStateOf(false) }
     var showPasscodeDisable by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val biometricHardwareAvailable = remember { BiometricHelper.isAvailable(context) }
+
+    // Read the locale actually applied to the Activity rather than settings.language, which may be
+    // SYSTEM. This is the same check the theme uses to pick a font family, so the two never disagree.
+    val isPersianScript = LocalConfiguration.current.locales.get(0).language == "fa"
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -122,17 +132,30 @@ fun SettingsScreen(
                 supportingContent = { Text(stringResource(themeLabel(settings.themeMode))) },
                 modifier = Modifier.clickable { showThemeDialog = true },
             )
+            // A single Font row that follows the language actually in effect. A Persian typeface
+            // can't shape Latin text and vice versa, so only the relevant list is ever offered.
+            // Both choices stay stored, so switching language restores the font picked for that
+            // script rather than resetting it.
             ListItem(
                 leadingContent = { Icon(Icons.Outlined.FormatSize, contentDescription = null) },
-                headlineContent = { Text(stringResource(R.string.settings_font_latin)) },
-                supportingContent = { Text(stringResource(fontLabel(settings.latinFont))) },
-                modifier = Modifier.clickable { showLatinFontDialog = true },
-            )
-            ListItem(
-                leadingContent = { Icon(Icons.Outlined.FormatSize, contentDescription = null) },
-                headlineContent = { Text(stringResource(R.string.settings_font_persian)) },
-                supportingContent = { Text(stringResource(persianFontLabel(settings.persianFont))) },
-                modifier = Modifier.clickable { showPersianFontDialog = true },
+                headlineContent = { Text(stringResource(R.string.settings_font)) },
+                supportingContent = {
+                    Text(
+                        text = if (isPersianScript) {
+                            stringResource(persianFontLabel(settings.persianFont))
+                        } else {
+                            stringResource(fontLabel(settings.latinFont))
+                        },
+                        // Show the current pick in its own typeface — the fastest way to tell at a
+                        // glance which font is active.
+                        fontFamily = if (isPersianScript) {
+                            persianFontResolver(settings.persianFont)
+                        } else {
+                            latinFontResolver(settings.latinFont)
+                        },
+                    )
+                },
+                modifier = Modifier.clickable { showFontDialog = true },
             )
 
             HorizontalDivider()
@@ -276,32 +299,39 @@ fun SettingsScreen(
         )
     }
 
-    if (showLatinFontDialog) {
-        SettingsChoiceDialog(
-            title = stringResource(R.string.settings_font_latin),
-            options = AppFontFamily.entries,
-            selected = settings.latinFont,
-            label = { stringResource(fontLabel(it)) },
-            onSelected = {
-                onLatinFontChange(it)
-                showLatinFontDialog = false
-            },
-            onDismiss = { showLatinFontDialog = false },
-        )
-    }
-
-    if (showPersianFontDialog) {
-        SettingsChoiceDialog(
-            title = stringResource(R.string.settings_font_persian),
-            options = PersianFont.entries,
-            selected = settings.persianFont,
-            label = { stringResource(persianFontLabel(it)) },
-            onSelected = {
-                onPersianFontChange(it)
-                showPersianFontDialog = false
-            },
-            onDismiss = { showPersianFontDialog = false },
-        )
+    if (showFontDialog) {
+        val fontDialogTitle = stringResource(R.string.settings_font)
+        // The sample is script-specific: Latin pangram vs. Persian sentence, so the preview
+        // actually exercises the glyphs the font will be used for.
+        if (isPersianScript) {
+            FontPickerDialog(
+                title = fontDialogTitle,
+                options = PersianFont.entries,
+                selected = settings.persianFont,
+                label = { stringResource(persianFontLabel(it)) },
+                fontFor = persianFontResolver,
+                sampleText = stringResource(R.string.font_sample_persian),
+                onSelected = {
+                    onPersianFontChange(it)
+                    showFontDialog = false
+                },
+                onDismiss = { showFontDialog = false },
+            )
+        } else {
+            FontPickerDialog(
+                title = fontDialogTitle,
+                options = AppFontFamily.entries,
+                selected = settings.latinFont,
+                label = { stringResource(fontLabel(it)) },
+                fontFor = latinFontResolver,
+                sampleText = stringResource(R.string.font_sample_latin),
+                onSelected = {
+                    onLatinFontChange(it)
+                    showFontDialog = false
+                },
+                onDismiss = { showFontDialog = false },
+            )
+        }
     }
 }
 
@@ -407,6 +437,74 @@ private fun <T> SettingsChoiceDialog(
     )
 }
 
+/**
+ * Font chooser that renders every option in its own typeface, plus a sample line, so the list can
+ * be scanned visually instead of by name.
+ *
+ * Uses a lazy list because resolving ~17 downloadable families at once would otherwise kick off
+ * every download on open; only the visible rows request their font.
+ */
+@Composable
+private fun <T> FontPickerDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    fontFor: (T) -> FontFamily,
+    sampleText: String,
+    onSelected: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                items(options.size) { index ->
+                    val option = options[index]
+                    val fontFamily = fontFor(option)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = option == selected,
+                                onClick = { onSelected(option) },
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = option == selected,
+                            onClick = { onSelected(option) },
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = label(option),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontFamily = fontFamily,
+                            )
+                            Text(
+                                text = sampleText,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = fontFamily,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_close))
+            }
+        },
+    )
+}
+
 private fun languageLabel(language: AppLanguage): Int = when (language) {
     AppLanguage.SYSTEM -> R.string.language_system
     AppLanguage.ENGLISH -> R.string.language_english
@@ -441,15 +539,37 @@ private fun fontLabel(fontFamily: AppFontFamily): Int = when (fontFamily) {
     AppFontFamily.ROBOTO -> R.string.font_roboto
     AppFontFamily.LORA -> R.string.font_lora
     AppFontFamily.MONTSERRAT -> R.string.font_montserrat
+    AppFontFamily.OPEN_SANS -> R.string.font_open_sans
+    AppFontFamily.NOTO_SERIF -> R.string.font_noto_serif
+    AppFontFamily.PT_SANS -> R.string.font_pt_sans
+    AppFontFamily.PT_SERIF -> R.string.font_pt_serif
+    AppFontFamily.NUNITO -> R.string.font_nunito
+    AppFontFamily.INTER -> R.string.font_inter
+    AppFontFamily.RUBIK -> R.string.font_rubik
+    AppFontFamily.MERRIWEATHER -> R.string.font_merriweather
+    AppFontFamily.FIRA_SANS -> R.string.font_fira_sans
+    AppFontFamily.JETBRAINS_MONO -> R.string.font_jetbrains_mono
+    AppFontFamily.PLAYFAIR_DISPLAY -> R.string.font_playfair_display
 }
 
 private fun persianFontLabel(font: PersianFont): Int = when (font) {
     PersianFont.SYSTEM -> R.string.font_system
     PersianFont.VAZIRMATN -> R.string.font_vazirmatn
     PersianFont.NOTO_NASKH_ARABIC -> R.string.font_noto_naskh
+    PersianFont.NOTO_SANS_ARABIC -> R.string.font_noto_sans_arabic
     PersianFont.MARKAZI_TEXT -> R.string.font_markazi
     PersianFont.AMIRI -> R.string.font_amiri
+    PersianFont.SCHEHERAZADE_NEW -> R.string.font_scheherazade
+    PersianFont.CAIRO -> R.string.font_cairo
+    PersianFont.TAJAWAL -> R.string.font_tajawal
+    PersianFont.ALMARAI -> R.string.font_almarai
     PersianFont.GULZAR -> R.string.font_gulzar
+    PersianFont.NOTO_KUFI_ARABIC -> R.string.font_noto_kufi
+    PersianFont.NOTO_NASTALIQ_URDU -> R.string.font_noto_nastaliq
+    PersianFont.LALEZAR -> R.string.font_lalezar
+    PersianFont.MIRZA -> R.string.font_mirza
+    PersianFont.REEM_KUFI -> R.string.font_reem_kufi
+    PersianFont.EL_MESSIRI -> R.string.font_el_messiri
 }
 
 @Preview(showBackground = true)

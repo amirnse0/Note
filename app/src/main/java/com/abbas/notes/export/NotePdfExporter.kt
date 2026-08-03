@@ -174,6 +174,11 @@ object NotePdfExporter {
     ): Typeface =
         if (isPersian) persianTypeface(context, persianFont) else latinTypeface(context, latinFont)
 
+    /**
+     * Maps a font to its `res/font` resource. Each downloadable font needs an entry here (and a
+     * matching XML) so the exported PDF uses the same typeface the user sees in the app; anything
+     * unmapped degrades gracefully to a generic family rather than failing the export.
+     */
     private fun latinTypeface(context: Context, font: AppFontFamily): Typeface = when (font) {
         AppFontFamily.SYSTEM -> Typeface.DEFAULT
         AppFontFamily.SERIF -> Typeface.SERIF
@@ -183,15 +188,37 @@ object NotePdfExporter {
         AppFontFamily.ROBOTO -> fontOrDefault(context, R.font.roboto, Typeface.SANS_SERIF)
         AppFontFamily.LORA -> fontOrDefault(context, R.font.lora, Typeface.SERIF)
         AppFontFamily.MONTSERRAT -> fontOrDefault(context, R.font.montserrat, Typeface.SANS_SERIF)
+        AppFontFamily.OPEN_SANS -> fontOrDefault(context, R.font.open_sans, Typeface.SANS_SERIF)
+        AppFontFamily.NOTO_SERIF -> fontOrDefault(context, R.font.noto_serif, Typeface.SERIF)
+        AppFontFamily.PT_SANS -> fontOrDefault(context, R.font.pt_sans, Typeface.SANS_SERIF)
+        AppFontFamily.PT_SERIF -> fontOrDefault(context, R.font.pt_serif, Typeface.SERIF)
+        AppFontFamily.NUNITO -> fontOrDefault(context, R.font.nunito, Typeface.SANS_SERIF)
+        AppFontFamily.INTER -> fontOrDefault(context, R.font.inter, Typeface.SANS_SERIF)
+        AppFontFamily.RUBIK -> fontOrDefault(context, R.font.rubik, Typeface.SANS_SERIF)
+        AppFontFamily.MERRIWEATHER -> fontOrDefault(context, R.font.merriweather, Typeface.SERIF)
+        AppFontFamily.FIRA_SANS -> fontOrDefault(context, R.font.fira_sans, Typeface.SANS_SERIF)
+        AppFontFamily.JETBRAINS_MONO -> fontOrDefault(context, R.font.jetbrains_mono, Typeface.MONOSPACE)
+        AppFontFamily.PLAYFAIR_DISPLAY -> fontOrDefault(context, R.font.playfair_display, Typeface.SERIF)
     }
 
     private fun persianTypeface(context: Context, font: PersianFont): Typeface = when (font) {
         PersianFont.SYSTEM -> Typeface.DEFAULT
         PersianFont.VAZIRMATN -> fontOrDefault(context, R.font.vazirmatn, Typeface.DEFAULT)
         PersianFont.NOTO_NASKH_ARABIC -> fontOrDefault(context, R.font.noto_naskh_arabic, Typeface.DEFAULT)
+        PersianFont.NOTO_SANS_ARABIC -> fontOrDefault(context, R.font.noto_sans_arabic, Typeface.DEFAULT)
         PersianFont.MARKAZI_TEXT -> fontOrDefault(context, R.font.markazi_text, Typeface.DEFAULT)
         PersianFont.AMIRI -> fontOrDefault(context, R.font.amiri, Typeface.DEFAULT)
+        PersianFont.SCHEHERAZADE_NEW -> fontOrDefault(context, R.font.scheherazade_new, Typeface.DEFAULT)
+        PersianFont.CAIRO -> fontOrDefault(context, R.font.cairo, Typeface.DEFAULT)
+        PersianFont.TAJAWAL -> fontOrDefault(context, R.font.tajawal, Typeface.DEFAULT)
+        PersianFont.ALMARAI -> fontOrDefault(context, R.font.almarai, Typeface.DEFAULT)
         PersianFont.GULZAR -> fontOrDefault(context, R.font.gulzar, Typeface.DEFAULT)
+        PersianFont.NOTO_KUFI_ARABIC -> fontOrDefault(context, R.font.noto_kufi_arabic, Typeface.DEFAULT)
+        PersianFont.NOTO_NASTALIQ_URDU -> fontOrDefault(context, R.font.noto_nastaliq_urdu, Typeface.DEFAULT)
+        PersianFont.LALEZAR -> fontOrDefault(context, R.font.lalezar, Typeface.DEFAULT)
+        PersianFont.MIRZA -> fontOrDefault(context, R.font.mirza, Typeface.DEFAULT)
+        PersianFont.REEM_KUFI -> fontOrDefault(context, R.font.reem_kufi, Typeface.DEFAULT)
+        PersianFont.EL_MESSIRI -> fontOrDefault(context, R.font.el_messiri, Typeface.DEFAULT)
     }
 
     private fun fontOrDefault(context: Context, fontRes: Int, fallback: Typeface): Typeface =

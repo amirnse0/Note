@@ -83,8 +83,8 @@
     <string name="settings_notes_section">یادداشت‌ها</string>
     <string name="settings_language">زبان</string>
     <string name="settings_theme">پوسته</string>
-    <string name="settings_font_latin">قلم لاتین</string>
-    <string name="settings_font_persian">قلم فارسی</string>
+    <string name="settings_font">قلم</string>
+    <string name="font_sample_latin">The quick brown fox jumps over the lazy dog</string>
     <string name="settings_sharing">اشتراک‌گذاری یادداشت‌ها</string>
     <string name="settings_sharing_summary">اجازه ارسال یادداشت‌ها به برنامه‌های دیگر</string>
     <string name="settings_show_description">نمایش پیش‌نمایش یادداشت</string>

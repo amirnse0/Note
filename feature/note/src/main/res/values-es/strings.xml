@@ -83,8 +83,8 @@
     <string name="settings_notes_section">Notas</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_font_latin">Fuente latina</string>
-    <string name="settings_font_persian">Fuente persa</string>
+    <string name="settings_font">Fuente</string>
+    <string name="font_sample_latin">El veloz murciélago hindú comía feliz cardillo y kiwi</string>
     <string name="settings_sharing">Compartir notas</string>
     <string name="settings_sharing_summary">Permitir enviar notas a otras apps</string>
     <string name="settings_show_description">Mostrar vista previa de la nota</string>

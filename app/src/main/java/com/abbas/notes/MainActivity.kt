@@ -34,6 +34,7 @@ import com.abbas.note.feature.note.presentation.widget.NotesListContent
 import com.abbas.note.feature.note.security.AppLockState
 import com.abbas.note.feature.note.security.LockScreen
 import com.abbas.notes.ui.theme.NotesTheme
+import com.abbas.notes.ui.theme.toFontFamily
 import com.abbas.notes.util.wrapWithLocale
 import com.abbas.notes.billing.BazaarBillingManager
 import com.abbas.core.data.reopsitory.ProRepository
@@ -345,7 +346,11 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onPasscodeCleared = { settingsViewModel.clearPasscode() },
                                 onBiometricUnlockChange = { settingsViewModel.setBiometricUnlockEnabled(it) },
-                                onBackClick = { currentRoute = DrawerRoute.Notes }
+                                onBackClick = { currentRoute = DrawerRoute.Notes },
+                                // Font resolution lives in the app module (it owns the Google Fonts
+                                // provider certs), so the picker gets it injected to draw previews.
+                                latinFontResolver = { it.toFontFamily() },
+                                persianFontResolver = { it.toFontFamily() }
                             )
                         }
                         is DrawerRoute.AddNote -> {

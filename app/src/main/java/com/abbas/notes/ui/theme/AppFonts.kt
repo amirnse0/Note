@@ -18,9 +18,15 @@ private val googleFontProvider = GoogleFont.Provider(
     certificates = R.array.com_google_android_gms_fonts_certs,
 )
 
-private fun downloadableFamily(name: String): FontFamily {
+/**
+ * Families are cached because the settings font picker resolves every option at once to preview it,
+ * and a fresh [FontFamily] per recomposition would restart the download each time.
+ */
+private val familyCache = mutableMapOf<String, FontFamily>()
+
+private fun downloadableFamily(name: String): FontFamily = familyCache.getOrPut(name) {
     val googleFont = GoogleFont(name)
-    return FontFamily(
+    FontFamily(
         Font(googleFont = googleFont, fontProvider = googleFontProvider, weight = FontWeight.Normal),
         Font(googleFont = googleFont, fontProvider = googleFontProvider, weight = FontWeight.Medium),
         Font(googleFont = googleFont, fontProvider = googleFontProvider, weight = FontWeight.SemiBold),
@@ -41,17 +47,10 @@ fun AppFontFamily.toFontFamily(): FontFamily = when (this) {
     AppFontFamily.SANS_SERIF -> FontFamily.SansSerif
     AppFontFamily.MONOSPACE -> FontFamily.Monospace
     AppFontFamily.CURSIVE -> FontFamily.Cursive
-    AppFontFamily.ROBOTO -> downloadableFamily("Roboto")
-    AppFontFamily.LORA -> downloadableFamily("Lora")
-    AppFontFamily.MONTSERRAT -> downloadableFamily("Montserrat")
+    // Every remaining entry carries a Google Fonts name, so new fonts need no change here.
+    else -> googleFontName?.let(::downloadableFamily) ?: FontFamily.Default
 }
 
 /** Resolves a Persian [PersianFont] into a Compose [FontFamily] (downloadable Persian fonts). */
-fun PersianFont.toFontFamily(): FontFamily = when (this) {
-    PersianFont.SYSTEM -> FontFamily.Default
-    PersianFont.VAZIRMATN -> downloadableFamily("Vazirmatn")
-    PersianFont.NOTO_NASKH_ARABIC -> downloadableFamily("Noto Naskh Arabic")
-    PersianFont.MARKAZI_TEXT -> downloadableFamily("Markazi Text")
-    PersianFont.AMIRI -> downloadableFamily("Amiri")
-    PersianFont.GULZAR -> downloadableFamily("Gulzar")
-}
+fun PersianFont.toFontFamily(): FontFamily =
+    googleFontName?.let(::downloadableFamily) ?: FontFamily.Default

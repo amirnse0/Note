@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CoroutineScope
 import com.abbas.note.core.common.di.ApplicationScope
 import javax.inject.Inject
@@ -80,12 +82,31 @@ class AddNoteViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    @Volatile
     private var isSaved = false
+
+    @Volatile
     private var editingNoteId: Long? = null
     private var editingNoteCreatedAt: Long = 0
     private var editingNoteStatus: NoteStatus = NoteStatus.NORMAL
     private var editingNoteIsPinned: Boolean = false
     private var initialNoteState: AddNoteUiState? = null
+
+    /**
+     * Serialises the actual persistence work. [saveNote] can be called several times in quick
+     * succession (back press, then onDispose, then ON_STOP), and the first call only learns the new
+     * note's id *after* its insert completes. Without this lock a second call would still see a null
+     * [editingNoteId] and insert the same note a second time.
+     */
+    private val saveMutex = Mutex()
+
+    /**
+     * Incremented every [reset]. This ViewModel is Activity-scoped and therefore shared by every
+     * note screen, so an in-flight save must not write its resulting id back into a session that
+     * has already moved on to a different note.
+     */
+    @Volatile
+    private var sessionId = 0
 
     fun initialize(noteId: Long?) {
         if (noteId == null || editingNoteId == noteId) return
@@ -143,12 +164,16 @@ class AddNoteViewModel @Inject constructor(
     }
 
     fun updateTitle(title: String) {
+        // Ignore no-op edits: marking the note dirty when nothing actually changed re-arms the
+        // save path and is what allowed a second, duplicate insert to slip through.
+        if (_uiState.value.title == title) return
         _uiState.update { it.copy(title = title) }
         isSaved = false
     }
 
     /** Sets the folder this note belongs to (used when creating a note in a folder, or moving it). */
     fun setNoteFolder(folderId: Long) {
+        if (_uiState.value.folderId == folderId) return
         _uiState.update { it.copy(folderId = folderId) }
         isSaved = false
     }
@@ -180,6 +205,9 @@ class AddNoteViewModel @Inject constructor(
     }
 
     fun updateContent(content: String) {
+        // Called unconditionally by handleSaveAndExit() right before every saveNote(), so it must
+        // not report a change when the editor's HTML is byte-for-byte what we already hold.
+        if (_uiState.value.content == content) return
         _uiState.update { it.copy(content = content) }
         isSaved = false
     }
@@ -249,6 +277,7 @@ class AddNoteViewModel @Inject constructor(
     }
 
     fun updateColor(color: Int) {
+        if (_uiState.value.color == color) return
         _uiState.update { it.copy(color = color) }
         isSaved = false
     }
@@ -304,6 +333,8 @@ class AddNoteViewModel @Inject constructor(
     }
 
     fun reset() {
+        // Invalidate any save still in flight for the previous note before clearing its identity.
+        sessionId++
         _uiState.value = AddNoteUiState()
         richTextState.clear()
         isSaved = false
@@ -325,7 +356,7 @@ class AddNoteViewModel @Inject constructor(
     fun saveNote(): SaveResult {
         if (isSaved) return SaveResult.UNCHANGED
         val currentState = _uiState.value
-        
+
         // Check if the note is being edited and hasn't changed
         if (editingNoteId != null && currentState == initialNoteState) {
             isSaved = true
@@ -333,12 +364,22 @@ class AddNoteViewModel @Inject constructor(
         }
 
         // Only save if there's actually some content or title
-        if (currentState.hasActualContent()) {
-            externalScope.launch {
+        if (!currentState.hasActualContent()) return SaveResult.EMPTY
+
+        // Claim the save synchronously, before the coroutine is even scheduled, so an immediately
+        // following call (onDispose fires right after the back press) short-circuits above.
+        isSaved = true
+        val session = sessionId
+
+        externalScope.launch {
+            // Only one save may be in flight at a time; whoever gets here second sees the id the
+            // first one wrote and updates that note instead of inserting a duplicate.
+            saveMutex.withLock {
                 try {
-                    if (editingNoteId != null) {
+                    val existingId = editingNoteId
+                    if (existingId != null) {
                         val note = Note(
-                            id = editingNoteId!!,
+                            id = existingId,
                             title = currentState.title,
                             content = currentState.content,
                             createdAt = editingNoteCreatedAt,
@@ -353,7 +394,9 @@ class AddNoteViewModel @Inject constructor(
                             status = editingNoteStatus
                         )
                         updateNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
-                        initialNoteState = currentState.copy(status = editingNoteStatus)
+                        if (session == sessionId) {
+                            initialNoteState = currentState.copy(status = editingNoteStatus)
+                        }
                     } else {
                         val note = Note(
                             id = 0, // Auto-generated by Room
@@ -371,19 +414,22 @@ class AddNoteViewModel @Inject constructor(
                             status = NoteStatus.NORMAL
                         )
                         val noteId = addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
-                        editingNoteId = noteId
-                        editingNoteStatus = NoteStatus.NORMAL
-                        editingNoteCreatedAt = note.createdAt
-                        initialNoteState = currentState.copy(status = NoteStatus.NORMAL)
+                        // If the screen has moved on to another note, this id belongs to a note the
+                        // user is no longer editing — adopting it would edit the wrong row later.
+                        if (session == sessionId) {
+                            editingNoteId = noteId
+                            editingNoteStatus = NoteStatus.NORMAL
+                            editingNoteCreatedAt = note.createdAt
+                            initialNoteState = currentState.copy(status = NoteStatus.NORMAL)
+                        }
                     }
                 } catch (e: Exception) {
-                    // Handle validation exception if necessary
+                    // The save failed, so let a later attempt retry instead of silently dropping it.
+                    if (session == sessionId) isSaved = false
                 }
             }
-            isSaved = true
-            return SaveResult.SAVED
         }
-        return SaveResult.EMPTY
+        return SaveResult.SAVED
     }
 
     fun deleteNote(): Boolean {
@@ -438,30 +484,42 @@ class AddNoteViewModel @Inject constructor(
         val noteId = editingNoteId
         if (noteId == null) {
             if (currentState.hasActualContent()) {
+                val session = sessionId
                 externalScope.launch {
-                    try {
-                        val note = Note(
-                            id = 0,
-                            title = currentState.title,
-                            content = currentState.content,
-                            createdAt = System.currentTimeMillis(),
-                            updatedAt = System.currentTimeMillis(),
-                            color = currentState.color,
-                            isPinned = currentState.isPinned,
-                            hasCheckboxes = currentState.hasCheckboxes,
-                            checklist = currentState.checklist,
-                            photos = currentState.photos,
-                            voices = currentState.voices,
-                            folderId = currentState.folderId,
-                            status = NoteStatus.ARCHIVED
-                        )
-                        addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
-                    } catch (e: Exception) {
-                        // Handle error
+                    // Same lock as saveNote: archiving a brand-new note is an insert too, and the
+                    // save that fires when this screen is disposed must update it, not add a second.
+                    saveMutex.withLock {
+                        try {
+                            val note = Note(
+                                id = 0,
+                                title = currentState.title,
+                                content = currentState.content,
+                                createdAt = System.currentTimeMillis(),
+                                updatedAt = System.currentTimeMillis(),
+                                color = currentState.color,
+                                isPinned = currentState.isPinned,
+                                hasCheckboxes = currentState.hasCheckboxes,
+                                checklist = currentState.checklist,
+                                photos = currentState.photos,
+                                voices = currentState.voices,
+                                folderId = currentState.folderId,
+                                status = NoteStatus.ARCHIVED
+                            )
+                            val newId = addNoteUseCase(note, currentState.selectedLabels.map { it.id.toInt() })
+                            if (session == sessionId) {
+                                editingNoteId = newId
+                                editingNoteStatus = NoteStatus.ARCHIVED
+                                editingNoteCreatedAt = note.createdAt
+                                initialNoteState = currentState.copy(status = NoteStatus.ARCHIVED)
+                            }
+                        } catch (e: Exception) {
+                            // Handle error
+                        }
                     }
                 }
                 // Update UI state for new archived note
                 _uiState.update { it.copy(status = NoteStatus.ARCHIVED) }
+                editingNoteStatus = NoteStatus.ARCHIVED
                 isSaved = true
                 return true
             }

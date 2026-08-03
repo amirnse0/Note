@@ -91,8 +91,12 @@
     <string name="settings_sharing_summary">Разрешить отправку заметок в другие приложения</string>
     <string name="settings_show_description">Показывать превью заметки</string>
     <string name="settings_show_description_summary">Показывать текст заметки под заголовком на главном экране</string>
+    <string name="settings_note_layout">Вид списка заметок</string>
+    <string name="layout_grid">Сетка</string>
+    <string name="layout_list">Список</string>
     <string name="settings_preview_lines">Строки превью</string>
     <string name="settings_preview_lines_summary">Количество строк текста в превью заметки</string>
+    <string name="settings_preview_lines_locked_list">В виде списка всегда 1 строка</string>
     <string name="settings_close">Закрыть</string>
 
     <string name="action_cancel">Отмена</string>

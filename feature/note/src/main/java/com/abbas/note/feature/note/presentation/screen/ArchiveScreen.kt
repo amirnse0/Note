@@ -52,7 +52,9 @@ fun ArchiveScreen(
     onToggleGridView: () -> Unit,
     onNoteClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    onNoteLongClick: (Long) -> Unit = {}
+    onNoteLongClick: (Long) -> Unit = {},
+    showDescription: Boolean = true,
+    previewMaxLines: Int = 6
 ) {
     val title = stringResource(R.string.archive_screen_title)
     val emptyMessage = stringResource(R.string.archive_empty_message)
@@ -181,7 +183,9 @@ fun ArchiveScreen(
                 onNoteLongClick = { noteId -> noteIdToTrash = noteId },
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(innerPadding),
+                showDescription = showDescription,
+                previewMaxLines = previewMaxLines
             )
         }
     }

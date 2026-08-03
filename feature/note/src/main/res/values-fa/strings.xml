@@ -89,8 +89,12 @@
     <string name="settings_sharing_summary">اجازه ارسال یادداشت‌ها به برنامه‌های دیگر</string>
     <string name="settings_show_description">نمایش پیش‌نمایش یادداشت</string>
     <string name="settings_show_description_summary">نمایش متن یادداشت زیر عنوان در صفحه اصلی</string>
+    <string name="settings_note_layout">چیدمان یادداشت‌ها</string>
+    <string name="layout_grid">شبکه‌ای</string>
+    <string name="layout_list">فهرستی</string>
     <string name="settings_preview_lines">خطوط پیش‌نمایش</string>
     <string name="settings_preview_lines_summary">تعداد خطوط متنی که در پیش‌نمایش یادداشت نمایش داده می‌شود</string>
+    <string name="settings_preview_lines_locked_list">در چیدمان فهرستی همیشه ۱ خط</string>
     <string name="settings_close">بستن</string>
 
     <string name="action_cancel">لغو</string>

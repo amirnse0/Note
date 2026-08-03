@@ -89,8 +89,12 @@
     <string name="settings_sharing_summary">Consenti di inviare le note ad altre app</string>
     <string name="settings_show_description">Mostra anteprima della nota</string>
     <string name="settings_show_description_summary">Mostra il testo della nota sotto il titolo nella schermata principale</string>
+    <string name="settings_note_layout">Disposizione delle note</string>
+    <string name="layout_grid">Griglia</string>
+    <string name="layout_list">Elenco</string>
     <string name="settings_preview_lines">Righe di anteprima</string>
     <string name="settings_preview_lines_summary">Numero di righe di testo mostrate nell\'anteprima di una nota</string>
+    <string name="settings_preview_lines_locked_list">Sempre 1 riga nella disposizione a elenco</string>
     <string name="settings_close">Chiudi</string>
 
     <string name="action_cancel">Annulla</string>

@@ -149,7 +149,8 @@ fun NotesListContent(
                         note = note,
                         onClick = { onNoteClick(note.id) },
                         onLongClick = { onNoteLongClick(note.id) },
-                        showDescription = showDescription
+                        showDescription = showDescription,
+                        previewMaxLines = previewMaxLines
                     )
                 }
                 if (otherNotes.isNotEmpty()) {
@@ -168,7 +169,8 @@ fun NotesListContent(
                     note = note,
                     onClick = { onNoteClick(note.id) },
                     onLongClick = { onNoteLongClick(note.id) },
-                    showDescription = showDescription
+                    showDescription = showDescription,
+                    previewMaxLines = previewMaxLines
                 )
             }
         }
@@ -182,7 +184,8 @@ fun NoteListCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    showDescription: Boolean = true
+    showDescription: Boolean = true,
+    previewMaxLines: Int = 6
 ) {
     Card(
         modifier = modifier
@@ -213,7 +216,7 @@ fun NoteListCard(
                     text = plainText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = previewMaxLines.coerceAtLeast(1),
                     overflow = TextOverflow.Ellipsis
                 )
             }

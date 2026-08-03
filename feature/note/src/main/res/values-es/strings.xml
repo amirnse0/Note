@@ -89,8 +89,12 @@
     <string name="settings_sharing_summary">Permitir enviar notas a otras apps</string>
     <string name="settings_show_description">Mostrar vista previa de la nota</string>
     <string name="settings_show_description_summary">Mostrar el texto de la nota bajo el título en la pantalla de inicio</string>
+    <string name="settings_note_layout">Diseño de las notas</string>
+    <string name="layout_grid">Cuadrícula</string>
+    <string name="layout_list">Lista</string>
     <string name="settings_preview_lines">Líneas de vista previa</string>
     <string name="settings_preview_lines_summary">Número de líneas de texto mostradas en la vista previa de una nota</string>
+    <string name="settings_preview_lines_locked_list">Siempre 1 línea en el diseño de lista</string>
     <string name="settings_close">Cerrar</string>
 
     <string name="action_cancel">Cancelar</string>

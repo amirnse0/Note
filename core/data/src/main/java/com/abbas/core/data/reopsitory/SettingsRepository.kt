@@ -1,6 +1,7 @@
 package com.abbas.core.data.reopsitory
 
 import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.NoteLayout
 import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
@@ -28,6 +29,9 @@ interface SettingsRepository {
     suspend fun setShowNoteDescription(show: Boolean)
 
     suspend fun setNotePreviewLines(lines: Int)
+
+    /** Persists the notes layout. Written by the top-bar toggle as well as the Settings screen. */
+    suspend fun setNoteLayout(layout: NoteLayout)
 
     /**
      * Hashes [passcode] with a freshly generated salt, stores it and turns the app lock on.

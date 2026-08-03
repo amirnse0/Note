@@ -16,9 +16,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
@@ -55,6 +57,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.core.model.settings.AppFontFamily
 import com.abbas.note.core.model.settings.AppLanguage
+import com.abbas.note.core.model.settings.NoteLayout
 import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
@@ -75,6 +78,7 @@ fun SettingsScreen(
     onSharingChange: (Boolean) -> Unit,
     onShowDescriptionChange: (Boolean) -> Unit,
     onPreviewLinesChange: (Int) -> Unit,
+    onNoteLayoutChange: (NoteLayout) -> Unit,
     onPasscodeSet: (String) -> Unit,
     onPasscodeCleared: () -> Unit,
     onBiometricUnlockChange: (Boolean) -> Unit,
@@ -86,6 +90,7 @@ fun SettingsScreen(
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showFontDialog by remember { mutableStateOf(false) }
+    var showLayoutDialog by remember { mutableStateOf(false) }
     var showPasscodeSetup by remember { mutableStateOf(false) }
     var showPasscodeDisable by remember { mutableStateOf(false) }
 
@@ -161,6 +166,23 @@ fun SettingsScreen(
             HorizontalDivider()
             SettingsSectionHeader(stringResource(R.string.settings_notes_section))
 
+            // Same value the top-bar toggle writes to, so the two never drift apart.
+            ListItem(
+                leadingContent = {
+                    Icon(
+                        imageVector = if (settings.noteLayout.isGrid) {
+                            Icons.Outlined.GridView
+                        } else {
+                            Icons.AutoMirrored.Outlined.ViewList
+                        },
+                        contentDescription = null,
+                    )
+                },
+                headlineContent = { Text(stringResource(R.string.settings_note_layout)) },
+                supportingContent = { Text(stringResource(layoutLabel(settings.noteLayout))) },
+                modifier = Modifier.clickable { showLayoutDialog = true },
+            )
+
             ListItem(
                 leadingContent = { Icon(Icons.Filled.Share, contentDescription = null) },
                 headlineContent = { Text(stringResource(R.string.settings_sharing)) },
@@ -187,8 +209,11 @@ fun SettingsScreen(
             )
 
             PreviewLinesSetting(
-                enabled = settings.showNoteDescription,
-                lines = settings.notePreviewLines,
+                // Locked in the list layout: row cards are a single line, so an adjustable value
+                // there would be a control that visibly does nothing.
+                enabled = settings.showNoteDescription && settings.noteLayout.isGrid,
+                lines = settings.effectivePreviewLines,
+                lockedToList = settings.noteLayout == NoteLayout.LIST,
                 onLinesChange = onPreviewLinesChange,
             )
 
@@ -299,6 +324,20 @@ fun SettingsScreen(
         )
     }
 
+    if (showLayoutDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_note_layout),
+            options = NoteLayout.entries,
+            selected = settings.noteLayout,
+            label = { stringResource(layoutLabel(it)) },
+            onSelected = {
+                onNoteLayoutChange(it)
+                showLayoutDialog = false
+            },
+            onDismiss = { showLayoutDialog = false },
+        )
+    }
+
     if (showFontDialog) {
         val fontDialogTitle = stringResource(R.string.settings_font)
         // The sample is script-specific: Latin pangram vs. Persian sentence, so the preview
@@ -351,6 +390,7 @@ private fun PreviewLinesSetting(
     enabled: Boolean,
     lines: Int,
     onLinesChange: (Int) -> Unit,
+    lockedToList: Boolean = false,
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(
@@ -369,7 +409,12 @@ private fun PreviewLinesSetting(
                     },
                 )
                 Text(
-                    text = stringResource(R.string.settings_preview_lines_summary),
+                    // Say why it is locked rather than leaving a greyed-out control unexplained.
+                    text = if (lockedToList) {
+                        stringResource(R.string.settings_preview_lines_locked_list)
+                    } else {
+                        stringResource(R.string.settings_preview_lines_summary)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -505,6 +550,11 @@ private fun <T> FontPickerDialog(
     )
 }
 
+private fun layoutLabel(layout: NoteLayout): Int = when (layout) {
+    NoteLayout.GRID -> R.string.layout_grid
+    NoteLayout.LIST -> R.string.layout_list
+}
+
 private fun languageLabel(language: AppLanguage): Int = when (language) {
     AppLanguage.SYSTEM -> R.string.language_system
     AppLanguage.ENGLISH -> R.string.language_english
@@ -585,6 +635,7 @@ private fun SettingsScreenPreview() {
             onSharingChange = {},
             onShowDescriptionChange = {},
             onPreviewLinesChange = {},
+            onNoteLayoutChange = {},
             onPasscodeSet = {},
             onPasscodeCleared = {},
             onBiometricUnlockChange = {},

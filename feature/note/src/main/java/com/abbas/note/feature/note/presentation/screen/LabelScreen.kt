@@ -62,7 +62,9 @@ fun LabelScreen(
     onRenameLabel: (String) -> Unit = {},
     onDeleteLabel: () -> Unit = {},
     onAddNote: () -> Unit = {},
-    onNoteLongClick: (Long) -> Unit = {}
+    onNoteLongClick: (Long) -> Unit = {},
+    showDescription: Boolean = true,
+    previewMaxLines: Int = 6
 ) {
     val emptyMessage = stringResource(R.string.label_empty_message)
     val emptyIcon = Icons.AutoMirrored.Outlined.Label
@@ -273,7 +275,9 @@ fun LabelScreen(
                 onNoteLongClick = { noteId -> noteIdToTrash = noteId },
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(innerPadding),
+                showDescription = showDescription,
+                previewMaxLines = previewMaxLines
             )
         }
     }

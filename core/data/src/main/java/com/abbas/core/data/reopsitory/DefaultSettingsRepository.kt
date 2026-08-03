@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.abbas.note.core.model.security.PasscodeHasher
 import com.abbas.note.core.model.settings.AppFontFamily
 import com.abbas.note.core.model.settings.AppLanguage
+import com.abbas.note.core.model.settings.NoteLayout
 import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
@@ -39,6 +40,7 @@ object SettingsKeys {
     val SHARING_ENABLED = booleanPreferencesKey("sharing_enabled")
     val SHOW_NOTE_DESCRIPTION = booleanPreferencesKey("show_note_description")
     val NOTE_PREVIEW_LINES = intPreferencesKey("note_preview_lines")
+    val NOTE_LAYOUT = stringPreferencesKey("note_layout")
     val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
     val PASSCODE_HASH = stringPreferencesKey("passcode_hash")
     val PASSCODE_SALT = stringPreferencesKey("passcode_salt")
@@ -88,6 +90,10 @@ class DefaultSettingsRepository @Inject constructor(
         dataStore.edit { it[SettingsKeys.NOTE_PREVIEW_LINES] = clamped }
     }
 
+    override suspend fun setNoteLayout(layout: NoteLayout) {
+        dataStore.edit { it[SettingsKeys.NOTE_LAYOUT] = layout.name }
+    }
+
     override suspend fun setPasscode(passcode: String) {
         // PBKDF2 is intentionally slow, so keep it off whatever (possibly main) dispatcher called us.
         val (salt, hash) = withContext(Dispatchers.Default) {
@@ -127,6 +133,7 @@ fun Preferences.toUserSettings(): UserSettings {
         showNoteDescription = this[SettingsKeys.SHOW_NOTE_DESCRIPTION] ?: defaults.showNoteDescription,
         notePreviewLines = (this[SettingsKeys.NOTE_PREVIEW_LINES] ?: defaults.notePreviewLines)
             .coerceIn(UserSettings.MIN_PREVIEW_LINES, UserSettings.MAX_PREVIEW_LINES),
+        noteLayout = NoteLayout.fromName(this[SettingsKeys.NOTE_LAYOUT]),
         appLockEnabled = this[SettingsKeys.APP_LOCK_ENABLED] ?: defaults.appLockEnabled,
         passcodeHash = this[SettingsKeys.PASSCODE_HASH] ?: defaults.passcodeHash,
         passcodeSalt = this[SettingsKeys.PASSCODE_SALT] ?: defaults.passcodeSalt,

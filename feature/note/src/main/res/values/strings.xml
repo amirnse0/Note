@@ -92,8 +92,12 @@
     <string name="settings_sharing_summary">Allow sending notes to other apps</string>
     <string name="settings_show_description">Show note preview</string>
     <string name="settings_show_description_summary">Show the note text under the title on the home screen</string>
+    <string name="settings_note_layout">Notes layout</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_list">List</string>
     <string name="settings_preview_lines">Preview lines</string>
     <string name="settings_preview_lines_summary">Number of text lines shown in a note preview</string>
+    <string name="settings_preview_lines_locked_list">Always 1 line in the list layout</string>
     <string name="settings_close">Close</string>
 
     <!-- Home list section headers -->

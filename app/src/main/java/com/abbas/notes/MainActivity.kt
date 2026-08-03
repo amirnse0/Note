@@ -125,7 +125,15 @@ class MainActivity : ComponentActivity() {
                 val noteTrashedMessage =
                     stringResource(com.abbas.note.feature.note.R.string.snackbar_note_trashed)
 
-                var isGridView by remember { mutableStateOf(true) }
+                // Derived from settings rather than held locally, so the top-bar toggle and the
+                // Settings row are the same value and the choice survives leaving the app.
+                val isGridView = appSettings.noteLayout.isGrid
+                val toggleLayout: () -> Unit = {
+                    settingsViewModel.setNoteLayout(
+                        com.abbas.note.core.model.settings.NoteLayout.fromIsGrid(!isGridView)
+                    )
+                }
+
                 var currentRoute by remember { mutableStateOf<DrawerRoute>(DrawerRoute.Notes) }
                 var showSortSheet by remember { mutableStateOf(false) }
                 var sortOption by remember { mutableStateOf(com.abbas.note.feature.note.presentation.widget.SortOption.DATE_MODIFIED_DESC) }
@@ -243,14 +251,16 @@ class MainActivity : ComponentActivity() {
                                     onMenuClick = { scope.launch { drawerState.open() } },
                                     onSearchClick = {},
                                     onSortClick = { showSortSheet = true },
-                                    onToggleGridView = { isGridView = !isGridView },
+                                    onToggleGridView = toggleLayout,
                                     onNoteClick = { noteId ->
                                         currentRoute = DrawerRoute.AddNote(noteId)
                                     },
                                     onNoteLongClick = { noteId ->
                                         val note = allNotes.find { it.id == noteId }
                                         if (note != null) homeViewModel.deleteNote(note)
-                                    }
+                                    },
+                                    showDescription = appSettings.showNoteDescription,
+                                    previewMaxLines = appSettings.effectivePreviewLines
                                 )
                         }
                         DrawerRoute.Trash -> {
@@ -297,7 +307,7 @@ class MainActivity : ComponentActivity() {
                                 onMenuClick = { scope.launch { drawerState.open() } },
                                 onSearchClick = {},
                                 onSortClick = { showSortSheet = true },
-                                onToggleGridView = { isGridView = !isGridView },
+                                onToggleGridView = toggleLayout,
                                 onNoteClick = { noteId ->
                                     currentRoute = DrawerRoute.AddNote(noteId = noteId, defaultLabelName = labelName)
                                 },
@@ -319,7 +329,9 @@ class MainActivity : ComponentActivity() {
                                 onNoteLongClick = { noteId ->
                                     val note = allNotes.find { it.id == noteId }
                                     if (note != null) homeViewModel.deleteNote(note)
-                                }
+                                },
+                                showDescription = appSettings.showNoteDescription,
+                                previewMaxLines = appSettings.effectivePreviewLines
                             )
                         }
                         DrawerRoute.Folders -> {
@@ -343,6 +355,7 @@ class MainActivity : ComponentActivity() {
                                 onSharingChange = { settingsViewModel.setSharingEnabled(it) },
                                 onShowDescriptionChange = { settingsViewModel.setShowNoteDescription(it) },
                                 onPreviewLinesChange = { settingsViewModel.setNotePreviewLines(it) },
+                                onNoteLayoutChange = { settingsViewModel.setNoteLayout(it) },
                                 onPasscodeSet = {
                                     settingsViewModel.setPasscode(it)
                                     // The user just proved who they are, so treat this session as
@@ -408,7 +421,7 @@ class MainActivity : ComponentActivity() {
                                 Column(modifier = Modifier.padding(innerPadding)) {
                                     HomeSearchBar(
                                         isGridView = isGridView,
-                                        onToggleGridClick = { isGridView = !isGridView },
+                                        onToggleGridClick = toggleLayout,
                                         onSortClick = { showSortSheet = true },
                                         onMenuClick = {
                                             scope.launch { drawerState.open() }
@@ -431,7 +444,7 @@ class MainActivity : ComponentActivity() {
                                         },
                                         modifier = Modifier.weight(1f),
                                         showDescription = appSettings.showNoteDescription,
-                                        previewMaxLines = appSettings.notePreviewLines
+                                        previewMaxLines = appSettings.effectivePreviewLines
                                     )
                                 }
                             }

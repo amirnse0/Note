@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abbas.core.data.reopsitory.SettingsRepository
 import com.abbas.note.core.model.settings.AppFontFamily
+import com.abbas.note.core.model.settings.NoteLayout
 import com.abbas.note.core.model.settings.PersianFont
 import com.abbas.note.core.model.settings.ThemeMode
 import com.abbas.note.core.model.settings.UserSettings
@@ -56,6 +57,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setNotePreviewLines(lines: Int) {
         viewModelScope.launch { settingsRepository.setNotePreviewLines(lines) }
+    }
+
+    fun setNoteLayout(layout: NoteLayout) {
+        viewModelScope.launch { settingsRepository.setNoteLayout(layout) }
     }
 
     /** Stores a new passcode (hashed by the repository) and turns the app lock on. */

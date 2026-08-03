@@ -89,8 +89,12 @@
     <string name="settings_sharing_summary">Das Senden von Notizen an andere Apps erlauben</string>
     <string name="settings_show_description">Notizvorschau anzeigen</string>
     <string name="settings_show_description_summary">Den Notiztext unter dem Titel auf dem Startbildschirm anzeigen</string>
+    <string name="settings_note_layout">Notizenlayout</string>
+    <string name="layout_grid">Raster</string>
+    <string name="layout_list">Liste</string>
     <string name="settings_preview_lines">Vorschauzeilen</string>
     <string name="settings_preview_lines_summary">Anzahl der Textzeilen in der Notizvorschau</string>
+    <string name="settings_preview_lines_locked_list">Im Listenlayout immer 1 Zeile</string>
     <string name="settings_close">Schließen</string>
 
     <string name="action_cancel">Abbrechen</string>

@@ -64,7 +64,7 @@ fun LabelScreen(
     onAddNote: () -> Unit = {},
     onNoteLongClick: (Long) -> Unit = {}
 ) {
-    val emptyMessage = "No notes with this label yet"
+    val emptyMessage = stringResource(R.string.label_empty_message)
     val emptyIcon = Icons.AutoMirrored.Outlined.Label
 
     var showMenu by remember { mutableStateOf(false) }
@@ -86,7 +86,7 @@ fun LabelScreen(
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
-            title = { Text("Rename label") },
+            title = { Text(stringResource(R.string.label_rename_title)) },
             text = {
                 TextField(
                     value = renameText,
@@ -102,12 +102,12 @@ fun LabelScreen(
                     }
                     showRenameDialog = false
                 }) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRenameDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -116,19 +116,19 @@ fun LabelScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete label?") },
-            text = { Text("We'll delete this label. Your notes won't be deleted.") },
+            title = { Text(stringResource(R.string.label_delete_title)) },
+            text = { Text(stringResource(R.string.label_delete_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteLabel()
                     showDeleteDialog = false
                 }) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -195,7 +195,7 @@ fun LabelScreen(
                             onDismissRequest = { showMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Rename label") },
+                                text = { Text(stringResource(R.string.label_rename_title)) },
                                 onClick = {
                                     showMenu = false
                                     renameText = labelName
@@ -203,7 +203,7 @@ fun LabelScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Delete label") },
+                                text = { Text(stringResource(R.string.label_delete_action)) },
                                 onClick = {
                                     showMenu = false
                                     showDeleteDialog = true

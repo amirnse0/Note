@@ -93,6 +93,56 @@
     <string name="settings_preview_lines_summary">تعداد خطوط متنی که در پیش‌نمایش یادداشت نمایش داده می‌شود</string>
     <string name="settings_close">بستن</string>
 
+    <string name="action_cancel">لغو</string>
+    <string name="action_save">ذخیره</string>
+
+    <!-- سرتیترهای فهرست یادداشت‌ها -->
+    <string name="notes_section_pinned">سنجاق‌شده</string>
+    <string name="notes_section_others">سایر</string>
+
+    <!-- برچسب‌ها -->
+    <string name="label_empty_message">هنوز یادداشتی با این برچسب وجود ندارد</string>
+    <string name="label_rename_title">تغییر نام برچسب</string>
+    <string name="label_delete_title">برچسب حذف شود؟</string>
+    <string name="label_delete_message">این برچسب حذف می‌شود. یادداشت‌های شما حذف نخواهند شد.</string>
+    <string name="label_delete_action">حذف برچسب</string>
+    <string name="label_add_new">افزودن برچسب جدید</string>
+    <string name="label_name_hint">نام برچسب را وارد کنید</string>
+    <string name="label_new_default_name">برچسب جدید</string>
+    <string name="label_create_named">ساخت «%1$s»</string>
+    <string name="format_normal">عادی</string>
+
+    <!-- برگه‌های ویرایشگر یادداشت -->
+    <string name="sheet_color_title">رنگ</string>
+    <string name="sheet_label_note_title">برچسب‌گذاری یادداشت</string>
+
+    <!-- پیام‌های ویرایشگر یادداشت -->
+    <string name="snackbar_note_saved">یادداشت ذخیره شد</string>
+    <string name="snackbar_note_archived">یادداشت بایگانی شد</string>
+    <string name="snackbar_note_unarchived">یادداشت از بایگانی خارج شد</string>
+    <string name="snackbar_note_discarded">یادداشت دور انداخته شد</string>
+    <string name="snackbar_note_trashed">یادداشت به سطل زباله منتقل شد</string>
+    <string name="snackbar_copy_created">رونوشت ساخته شد</string>
+    <string name="snackbar_cannot_copy_empty">نمی‌توان از یادداشت خالی رونوشت گرفت</string>
+    <string name="snackbar_cannot_share_empty">نمی‌توان یادداشت خالی را هم‌رسانی کرد</string>
+    <string name="snackbar_recording_failed">شروع ضبط ناموفق بود</string>
+    <string name="snackbar_mic_permission_required">اجازهٔ دسترسی به میکروفون لازم است</string>
+
+    <!-- ضبط صدا -->
+    <string name="record_dialog_title">شروع ضبط</string>
+    <string name="record_dialog_message">می‌خواهید همین حالا ضبط یادداشت صوتی را شروع کنید؟</string>
+    <string name="record_dialog_start">شروع</string>
+    <string name="recording_paused">مکث</string>
+    <string name="recording_in_progress">در حال ضبط…</string>
+    <string name="recording_stop_and_save">توقف و ذخیره</string>
+    <string name="voice_name_dialog_title">نام‌گذاری یادداشت صوتی</string>
+    <string name="voice_name_hint">یک نام وارد کنید</string>
+    <string name="voice_default_name">ضبط صدا</string>
+
+    <!-- تأیید حذف از فهرست یادداشت‌ها -->
+    <string name="delete_note_dialog_title">حذف یادداشت</string>
+    <string name="delete_note_dialog_message">آیا مطمئنید که می‌خواهید این یادداشت را حذف کنید؟</string>
+
     <!-- امنیت / قفل برنامه -->
     <string name="settings_security_section">امنیت</string>
     <string name="settings_app_lock">قفل برنامه</string>

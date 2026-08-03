@@ -206,6 +206,20 @@ fun AddNoteScreen(
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    // Snackbar copy is resolved up front: the callbacks below run outside composition (permission
+    // results, lifecycle events), where stringResource() cannot be called.
+    val noteSavedMessage = stringResource(R.string.snackbar_note_saved)
+    val noteArchivedMessage = stringResource(R.string.snackbar_note_archived)
+    val noteUnarchivedMessage = stringResource(R.string.snackbar_note_unarchived)
+    val noteDiscardedMessage = stringResource(R.string.snackbar_note_discarded)
+    val noteTrashedMessage = stringResource(R.string.snackbar_note_trashed)
+    val copyCreatedMessage = stringResource(R.string.snackbar_copy_created)
+    val cannotCopyEmptyMessage = stringResource(R.string.snackbar_cannot_copy_empty)
+    val cannotShareEmptyMessage = stringResource(R.string.snackbar_cannot_share_empty)
+    val recordingFailedMessage = stringResource(R.string.snackbar_recording_failed)
+    val micPermissionMessage = stringResource(R.string.snackbar_mic_permission_required)
+    val newLabelDefaultName = stringResource(R.string.label_new_default_name)
+
     // Handles a picture's subtitle input: caps the length (the ViewModel truncates) and notifies
     // the user once when they try to type past the limit; resets the notice when back under it.
     val onPhotoSubtitleInput: (Photo, String) -> Unit = { photo, newValue ->
@@ -264,10 +278,10 @@ fun AddNoteScreen(
             if (audioRecorderHelper.startRecording() != null) {
                 isRecording = true
             } else {
-                onShowSnackbar("Failed to start recording")
+                onShowSnackbar(recordingFailedMessage)
             }
         } else {
-            onShowSnackbar("Microphone permission required")
+            onShowSnackbar(micPermissionMessage)
         }
     }
 
@@ -278,7 +292,7 @@ fun AddNoteScreen(
         val htmlContent = if (plainText.isEmpty()) "" else richTextState.toHtml()
         viewModel.updateContent(htmlContent)
         when (viewModel.saveNote()) {
-            SaveResult.SAVED -> onShowSnackbar("Note saved")
+            SaveResult.SAVED -> onShowSnackbar(noteSavedMessage)
             SaveResult.UNCHANGED -> { /* nothing */ }
             SaveResult.EMPTY -> { /* silently discard empty note */ }
         }
@@ -335,7 +349,7 @@ fun AddNoteScreen(
                     if (uiState.status == NoteStatus.ARCHIVED) {
                         IconButton(onClick = {
                             viewModel.unarchiveNote()
-                            onShowSnackbar("Note unarchived")
+                            onShowSnackbar(noteUnarchivedMessage)
                             onBackClick()
                         }) {
                             Icon(
@@ -347,9 +361,9 @@ fun AddNoteScreen(
                         IconButton(onClick = {
                             val archived = viewModel.archiveNote()
                             if (archived) {
-                                onShowSnackbar("Note archived")
+                                onShowSnackbar(noteArchivedMessage)
                             } else {
-                                onShowSnackbar("Note discarded")
+                                onShowSnackbar(noteDiscardedMessage)
                             }
                             onBackClick()
                         }) {
@@ -400,7 +414,10 @@ fun AddNoteScreen(
                             TextButton(onClick = { 
                                 richTextState.clearSpanStyleWithWordSelection() 
                             }) {
-                                Text("Normal", color = if (isNormal) Color.Black else Color.Gray)
+                                Text(
+                                    text = stringResource(R.string.format_normal),
+                                    color = if (isNormal) Color.Black else Color.Gray,
+                                )
                             }
                             
                             Text("|", modifier = Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -556,7 +573,7 @@ fun AddNoteScreen(
                                     }
                                 }
                                 Text(
-                                    text = voice.name.ifBlank { "Voice Record" },
+                                    text = voice.name.ifBlank { stringResource(R.string.voice_default_name) },
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -750,9 +767,9 @@ fun AddNoteScreen(
                         showMoreSheet = false
                         val deleted = viewModel.deleteNote()
                         if (deleted) {
-                            onShowSnackbar("Note moved to trash")
+                            onShowSnackbar(noteTrashedMessage)
                         } else {
-                            onShowSnackbar("Note discarded")
+                            onShowSnackbar(noteDiscardedMessage)
                         }
                         onBackClick()
                     }
@@ -763,10 +780,10 @@ fun AddNoteScreen(
                     modifier = Modifier.clickable { 
                         showMoreSheet = false 
                         if (viewModel.makeCopy()) {
-                            onShowSnackbar("Copy created")
+                            onShowSnackbar(copyCreatedMessage)
                             onBackClick()
                         } else {
-                            onShowSnackbar("Cannot copy empty note")
+                            onShowSnackbar(cannotCopyEmptyMessage)
                         }
                     }
                 )
@@ -790,7 +807,7 @@ fun AddNoteScreen(
                                 val shareIntent = android.content.Intent.createChooser(sendIntent, null)
                                 context.startActivity(shareIntent)
                             } else {
-                                onShowSnackbar("Cannot share an empty note")
+                                onShowSnackbar(cannotShareEmptyMessage)
                             }
                         }
                     )
@@ -1027,7 +1044,7 @@ fun AddNoteScreen(
                     .padding(bottom = 32.dp)
             ) {
                 Text(
-                    text = "Color",
+                    text = stringResource(R.string.sheet_color_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -1085,7 +1102,7 @@ fun AddNoteScreen(
                     .padding(bottom = 32.dp)
             ) {
                 Text(
-                    text = "Label note",
+                    text = stringResource(R.string.sheet_label_note_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
@@ -1095,7 +1112,7 @@ fun AddNoteScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            viewModel.createAndSelectLabel("New Label")
+                            viewModel.createAndSelectLabel(newLabelDefaultName)
                         }
                         .padding(vertical = 12.dp)
                 ) {
@@ -1106,7 +1123,7 @@ fun AddNoteScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Add New Label",
+                        text = stringResource(R.string.label_add_new),
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -1116,7 +1133,7 @@ fun AddNoteScreen(
                 TextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Enter label name") },
+                    placeholder = { Text(stringResource(R.string.label_name_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
@@ -1146,7 +1163,7 @@ fun AddNoteScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Create \"$searchQuery\"",
+                            text = stringResource(R.string.label_create_named, searchQuery),
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.bodyLarge
                         )
@@ -1204,8 +1221,8 @@ fun AddNoteScreen(
     if (showConfirmRecordDialog) {
         AlertDialog(
             onDismissRequest = { showConfirmRecordDialog = false },
-            title = { Text("Start Recording") },
-            text = { Text("Do you want to start recording a voice note now?") },
+            title = { Text(stringResource(R.string.record_dialog_title)) },
+            text = { Text(stringResource(R.string.record_dialog_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     showConfirmRecordDialog = false
@@ -1218,18 +1235,18 @@ fun AddNoteScreen(
                             isRecording = true
                             isRecordingPaused = false
                         } else {
-                            onShowSnackbar("Failed to start recording")
+                            onShowSnackbar(recordingFailedMessage)
                         }
                     } else {
                         recordAudioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                     }
                 }) {
-                    Text("Start")
+                    Text(stringResource(R.string.record_dialog_start))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmRecordDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -1242,12 +1259,12 @@ fun AddNoteScreen(
                 temporaryVoicePath?.let { java.io.File(it).delete() }
                 temporaryVoicePath = null
             },
-            title = { Text("Name Voice Note") },
+            title = { Text(stringResource(R.string.voice_name_dialog_title)) },
             text = {
                 TextField(
                     value = voiceNameInput,
                     onValueChange = { voiceNameInput = it },
-                    placeholder = { Text("Enter a name") },
+                    placeholder = { Text(stringResource(R.string.voice_name_hint)) },
                     singleLine = true
                 )
             },
@@ -1259,16 +1276,16 @@ fun AddNoteScreen(
                     }
                     temporaryVoicePath = null
                 }) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { 
+                TextButton(onClick = {
                     showNameVoiceDialog = false
                     temporaryVoicePath?.let { java.io.File(it).delete() }
                     temporaryVoicePath = null
                 }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -1296,7 +1313,14 @@ fun AddNoteScreen(
                         modifier = Modifier.size(48.dp).padding(bottom = 8.dp),
                         tint = if (isRecordingPaused) Color.Gray else MaterialTheme.colorScheme.primary
                     )
-                    Text(if (isRecordingPaused) "Paused" else "Recording...", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = if (isRecordingPaused) {
+                            stringResource(R.string.recording_paused)
+                        } else {
+                            stringResource(R.string.recording_in_progress)
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                    )
                     Spacer(modifier = Modifier.height(24.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1310,7 +1334,7 @@ fun AddNoteScreen(
                             isRecording = false
                             isRecordingPaused = false
                         }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.action_cancel))
                         }
                         IconButton(onClick = {
                             if (isRecordingPaused) {
@@ -1336,7 +1360,7 @@ fun AddNoteScreen(
                             isRecording = false
                             isRecordingPaused = false
                         }) {
-                            Text("Stop & Save")
+                            Text(stringResource(R.string.recording_stop_and_save))
                         }
                     }
                 }

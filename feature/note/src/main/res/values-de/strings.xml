@@ -93,6 +93,56 @@
     <string name="settings_preview_lines_summary">Anzahl der Textzeilen in der Notizvorschau</string>
     <string name="settings_close">Schließen</string>
 
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+
+    <!-- Überschriften der Notizliste -->
+    <string name="notes_section_pinned">ANGEHEFTET</string>
+    <string name="notes_section_others">ANDERE</string>
+
+    <!-- Labels -->
+    <string name="label_empty_message">Noch keine Notizen mit diesem Label</string>
+    <string name="label_rename_title">Label umbenennen</string>
+    <string name="label_delete_title">Label löschen?</string>
+    <string name="label_delete_message">Dieses Label wird gelöscht. Deine Notizen bleiben erhalten.</string>
+    <string name="label_delete_action">Label löschen</string>
+    <string name="label_add_new">Neues Label hinzufügen</string>
+    <string name="label_name_hint">Labelnamen eingeben</string>
+    <string name="label_new_default_name">Neues Label</string>
+    <string name="label_create_named">\"%1$s\" erstellen</string>
+    <string name="format_normal">Normal</string>
+
+    <!-- Blätter im Notiz-Editor -->
+    <string name="sheet_color_title">Farbe</string>
+    <string name="sheet_label_note_title">Notiz mit Label versehen</string>
+
+    <!-- Meldungen im Notiz-Editor -->
+    <string name="snackbar_note_saved">Notiz gespeichert</string>
+    <string name="snackbar_note_archived">Notiz archiviert</string>
+    <string name="snackbar_note_unarchived">Notiz aus dem Archiv geholt</string>
+    <string name="snackbar_note_discarded">Notiz verworfen</string>
+    <string name="snackbar_note_trashed">Notiz in den Papierkorb verschoben</string>
+    <string name="snackbar_copy_created">Kopie erstellt</string>
+    <string name="snackbar_cannot_copy_empty">Leere Notiz kann nicht kopiert werden</string>
+    <string name="snackbar_cannot_share_empty">Leere Notiz kann nicht geteilt werden</string>
+    <string name="snackbar_recording_failed">Aufnahme konnte nicht gestartet werden</string>
+    <string name="snackbar_mic_permission_required">Mikrofonberechtigung erforderlich</string>
+
+    <!-- Sprachaufnahme -->
+    <string name="record_dialog_title">Aufnahme starten</string>
+    <string name="record_dialog_message">Möchtest du jetzt eine Sprachnotiz aufnehmen?</string>
+    <string name="record_dialog_start">Starten</string>
+    <string name="recording_paused">Pausiert</string>
+    <string name="recording_in_progress">Aufnahme läuft…</string>
+    <string name="recording_stop_and_save">Stoppen &amp; speichern</string>
+    <string name="voice_name_dialog_title">Sprachnotiz benennen</string>
+    <string name="voice_name_hint">Namen eingeben</string>
+    <string name="voice_default_name">Sprachaufnahme</string>
+
+    <!-- Löschbestätigung aus der Notizliste -->
+    <string name="delete_note_dialog_title">Notiz löschen</string>
+    <string name="delete_note_dialog_message">Möchtest du diese Notiz wirklich löschen?</string>
+
     <!-- Sicherheit / App-Sperre -->
     <string name="settings_security_section">Sicherheit</string>
     <string name="settings_app_lock">App-Sperre</string>

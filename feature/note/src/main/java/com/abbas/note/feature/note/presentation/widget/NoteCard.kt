@@ -29,10 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.abbas.note.core.ui.DateTimeUiText
+import com.abbas.note.feature.note.R
 import com.abbas.note.feature.note.item.NoteItem
 
 @Composable
@@ -91,7 +93,7 @@ fun NotesListContent(
             if (pinnedNotes.isNotEmpty()) {
                 item(span = StaggeredGridItemSpan.FullLine) {
                     Text(
-                        text = "PINNED",
+                        text = stringResource(R.string.notes_section_pinned),
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -109,7 +111,7 @@ fun NotesListContent(
                 if (otherNotes.isNotEmpty()) {
                     item(span = StaggeredGridItemSpan.FullLine) {
                         Text(
-                            text = "OTHERS",
+                            text = stringResource(R.string.notes_section_others),
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -136,7 +138,7 @@ fun NotesListContent(
             if (pinnedNotes.isNotEmpty()) {
                 item {
                     Text(
-                        text = "PINNED",
+                        text = stringResource(R.string.notes_section_pinned),
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -153,7 +155,7 @@ fun NotesListContent(
                 if (otherNotes.isNotEmpty()) {
                     item {
                         Text(
-                            text = "OTHERS",
+                            text = stringResource(R.string.notes_section_others),
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant

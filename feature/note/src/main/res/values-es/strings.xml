@@ -93,6 +93,56 @@
     <string name="settings_preview_lines_summary">Número de líneas de texto mostradas en la vista previa de una nota</string>
     <string name="settings_close">Cerrar</string>
 
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+
+    <!-- Encabezados de la lista de notas -->
+    <string name="notes_section_pinned">FIJADAS</string>
+    <string name="notes_section_others">OTRAS</string>
+
+    <!-- Etiquetas -->
+    <string name="label_empty_message">Aún no hay notas con esta etiqueta</string>
+    <string name="label_rename_title">Cambiar nombre de la etiqueta</string>
+    <string name="label_delete_title">¿Eliminar la etiqueta?</string>
+    <string name="label_delete_message">Eliminaremos esta etiqueta. Tus notas no se eliminarán.</string>
+    <string name="label_delete_action">Eliminar etiqueta</string>
+    <string name="label_add_new">Añadir etiqueta nueva</string>
+    <string name="label_name_hint">Escribe el nombre de la etiqueta</string>
+    <string name="label_new_default_name">Etiqueta nueva</string>
+    <string name="label_create_named">Crear \"%1$s\"</string>
+    <string name="format_normal">Normal</string>
+
+    <!-- Hojas del editor de notas -->
+    <string name="sheet_color_title">Color</string>
+    <string name="sheet_label_note_title">Etiquetar nota</string>
+
+    <!-- Mensajes del editor de notas -->
+    <string name="snackbar_note_saved">Nota guardada</string>
+    <string name="snackbar_note_archived">Nota archivada</string>
+    <string name="snackbar_note_unarchived">Nota desarchivada</string>
+    <string name="snackbar_note_discarded">Nota descartada</string>
+    <string name="snackbar_note_trashed">Nota movida a la papelera</string>
+    <string name="snackbar_copy_created">Copia creada</string>
+    <string name="snackbar_cannot_copy_empty">No se puede copiar una nota vacía</string>
+    <string name="snackbar_cannot_share_empty">No se puede compartir una nota vacía</string>
+    <string name="snackbar_recording_failed">No se pudo iniciar la grabación</string>
+    <string name="snackbar_mic_permission_required">Se requiere permiso del micrófono</string>
+
+    <!-- Grabación de voz -->
+    <string name="record_dialog_title">Iniciar grabación</string>
+    <string name="record_dialog_message">¿Quieres empezar a grabar una nota de voz ahora?</string>
+    <string name="record_dialog_start">Iniciar</string>
+    <string name="recording_paused">En pausa</string>
+    <string name="recording_in_progress">Grabando…</string>
+    <string name="recording_stop_and_save">Detener y guardar</string>
+    <string name="voice_name_dialog_title">Nombrar nota de voz</string>
+    <string name="voice_name_hint">Escribe un nombre</string>
+    <string name="voice_default_name">Grabación de voz</string>
+
+    <!-- Confirmación de eliminación desde la lista -->
+    <string name="delete_note_dialog_title">Eliminar nota</string>
+    <string name="delete_note_dialog_message">¿Seguro que quieres eliminar esta nota?</string>
+
     <!-- Seguridad / bloqueo de la aplicación -->
     <string name="settings_security_section">Seguridad</string>
     <string name="settings_app_lock">Bloqueo de la aplicación</string>

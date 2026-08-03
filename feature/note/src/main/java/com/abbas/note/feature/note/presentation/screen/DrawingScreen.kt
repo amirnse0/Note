@@ -28,8 +28,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.abbas.note.feature.note.R
 import java.io.File
 
 data class Stroke(
@@ -59,7 +61,7 @@ fun DrawingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Drawing") },
+                title = { Text(stringResource(R.string.action_drawing)) },
                 navigationIcon = {
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")

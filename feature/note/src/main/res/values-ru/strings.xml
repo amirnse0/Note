@@ -95,6 +95,56 @@
     <string name="settings_preview_lines_summary">Количество строк текста в превью заметки</string>
     <string name="settings_close">Закрыть</string>
 
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+
+    <!-- Заголовки списка заметок -->
+    <string name="notes_section_pinned">ЗАКРЕПЛЁННЫЕ</string>
+    <string name="notes_section_others">ОСТАЛЬНЫЕ</string>
+
+    <!-- Ярлыки -->
+    <string name="label_empty_message">Пока нет заметок с этим ярлыком</string>
+    <string name="label_rename_title">Переименовать ярлык</string>
+    <string name="label_delete_title">Удалить ярлык?</string>
+    <string name="label_delete_message">Ярлык будет удалён. Ваши заметки останутся на месте.</string>
+    <string name="label_delete_action">Удалить ярлык</string>
+    <string name="label_add_new">Добавить новый ярлык</string>
+    <string name="label_name_hint">Введите название ярлыка</string>
+    <string name="label_new_default_name">Новый ярлык</string>
+    <string name="label_create_named">Создать «%1$s»</string>
+    <string name="format_normal">Обычный</string>
+
+    <!-- Панели редактора заметок -->
+    <string name="sheet_color_title">Цвет</string>
+    <string name="sheet_label_note_title">Ярлык для заметки</string>
+
+    <!-- Сообщения редактора заметок -->
+    <string name="snackbar_note_saved">Заметка сохранена</string>
+    <string name="snackbar_note_archived">Заметка архивирована</string>
+    <string name="snackbar_note_unarchived">Заметка возвращена из архива</string>
+    <string name="snackbar_note_discarded">Заметка отброшена</string>
+    <string name="snackbar_note_trashed">Заметка перемещена в корзину</string>
+    <string name="snackbar_copy_created">Копия создана</string>
+    <string name="snackbar_cannot_copy_empty">Нельзя скопировать пустую заметку</string>
+    <string name="snackbar_cannot_share_empty">Нельзя поделиться пустой заметкой</string>
+    <string name="snackbar_recording_failed">Не удалось начать запись</string>
+    <string name="snackbar_mic_permission_required">Требуется доступ к микрофону</string>
+
+    <!-- Голосовая запись -->
+    <string name="record_dialog_title">Начать запись</string>
+    <string name="record_dialog_message">Начать запись голосовой заметки сейчас?</string>
+    <string name="record_dialog_start">Начать</string>
+    <string name="recording_paused">Пауза</string>
+    <string name="recording_in_progress">Идёт запись…</string>
+    <string name="recording_stop_and_save">Остановить и сохранить</string>
+    <string name="voice_name_dialog_title">Название голосовой заметки</string>
+    <string name="voice_name_hint">Введите название</string>
+    <string name="voice_default_name">Голосовая запись</string>
+
+    <!-- Подтверждение удаления из списка -->
+    <string name="delete_note_dialog_title">Удалить заметку</string>
+    <string name="delete_note_dialog_message">Вы уверены, что хотите удалить эту заметку?</string>
+
     <!-- Безопасность / блокировка приложения -->
     <string name="settings_security_section">Безопасность</string>
     <string name="settings_app_lock">Блокировка приложения</string>

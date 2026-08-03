@@ -93,6 +93,56 @@
     <string name="settings_preview_lines_summary">Numero di righe di testo mostrate nell\'anteprima di una nota</string>
     <string name="settings_close">Chiudi</string>
 
+    <string name="action_cancel">Annulla</string>
+    <string name="action_save">Salva</string>
+
+    <!-- Intestazioni dell'elenco delle note -->
+    <string name="notes_section_pinned">FISSATE</string>
+    <string name="notes_section_others">ALTRE</string>
+
+    <!-- Etichette -->
+    <string name="label_empty_message">Nessuna nota con questa etichetta</string>
+    <string name="label_rename_title">Rinomina etichetta</string>
+    <string name="label_delete_title">Eliminare l\'etichetta?</string>
+    <string name="label_delete_message">Elimineremo questa etichetta. Le tue note non verranno eliminate.</string>
+    <string name="label_delete_action">Elimina etichetta</string>
+    <string name="label_add_new">Aggiungi nuova etichetta</string>
+    <string name="label_name_hint">Inserisci il nome dell\'etichetta</string>
+    <string name="label_new_default_name">Nuova etichetta</string>
+    <string name="label_create_named">Crea \"%1$s\"</string>
+    <string name="format_normal">Normale</string>
+
+    <!-- Riquadri dell'editor di note -->
+    <string name="sheet_color_title">Colore</string>
+    <string name="sheet_label_note_title">Etichetta nota</string>
+
+    <!-- Messaggi dell'editor di note -->
+    <string name="snackbar_note_saved">Nota salvata</string>
+    <string name="snackbar_note_archived">Nota archiviata</string>
+    <string name="snackbar_note_unarchived">Nota rimossa dall\'archivio</string>
+    <string name="snackbar_note_discarded">Nota scartata</string>
+    <string name="snackbar_note_trashed">Nota spostata nel cestino</string>
+    <string name="snackbar_copy_created">Copia creata</string>
+    <string name="snackbar_cannot_copy_empty">Impossibile copiare una nota vuota</string>
+    <string name="snackbar_cannot_share_empty">Impossibile condividere una nota vuota</string>
+    <string name="snackbar_recording_failed">Impossibile avviare la registrazione</string>
+    <string name="snackbar_mic_permission_required">Autorizzazione al microfono richiesta</string>
+
+    <!-- Registrazione vocale -->
+    <string name="record_dialog_title">Avvia registrazione</string>
+    <string name="record_dialog_message">Vuoi iniziare a registrare una nota vocale adesso?</string>
+    <string name="record_dialog_start">Avvia</string>
+    <string name="recording_paused">In pausa</string>
+    <string name="recording_in_progress">Registrazione…</string>
+    <string name="recording_stop_and_save">Ferma e salva</string>
+    <string name="voice_name_dialog_title">Assegna un nome alla nota vocale</string>
+    <string name="voice_name_hint">Inserisci un nome</string>
+    <string name="voice_default_name">Registrazione vocale</string>
+
+    <!-- Conferma di eliminazione dall'elenco -->
+    <string name="delete_note_dialog_title">Elimina nota</string>
+    <string name="delete_note_dialog_message">Vuoi davvero eliminare questa nota?</string>
+
     <!-- Sicurezza / blocco dell'app -->
     <string name="settings_security_section">Sicurezza</string>
     <string name="settings_app_lock">Blocco dell\'app</string>

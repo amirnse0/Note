@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.abbas.note.feature.note.item.LabelItem
 import com.abbas.note.feature.note.presentation.screen.ArchiveScreen
@@ -118,6 +119,11 @@ class MainActivity : ComponentActivity() {
                     )
                     return@NotesTheme
                 }
+
+                // Resolved during composition; the snackbar is shown from a coroutine where
+                // stringResource() is not available.
+                val noteTrashedMessage =
+                    stringResource(com.abbas.note.feature.note.R.string.snackbar_note_trashed)
 
                 var isGridView by remember { mutableStateOf(true) }
                 var currentRoute by remember { mutableStateOf<DrawerRoute>(DrawerRoute.Notes) }
@@ -476,8 +482,8 @@ class MainActivity : ComponentActivity() {
                 if (noteToDeleteId != null) {
                     AlertDialog(
                         onDismissRequest = { noteToDeleteId = null },
-                        title = { Text("Delete Note") },
-                        text = { Text("Are you sure you want to delete this note?") },
+                        title = { Text(stringResource(com.abbas.note.feature.note.R.string.delete_note_dialog_title)) },
+                        text = { Text(stringResource(com.abbas.note.feature.note.R.string.delete_note_dialog_message)) },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -487,19 +493,19 @@ class MainActivity : ComponentActivity() {
                                          if (note != null) {
                                              homeViewModel.deleteNote(note)
                                              scope.launch {
-                                                 snackbarHostState.showSnackbar("Note moved to trash")
+                                                 snackbarHostState.showSnackbar(noteTrashedMessage)
                                              }
                                          }
                                      }
                                      noteToDeleteId = null
                                 }
                             ) {
-                                Text("Delete")
+                                Text(stringResource(com.abbas.note.feature.note.R.string.action_delete))
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { noteToDeleteId = null }) {
-                                Text("Cancel")
+                                Text(stringResource(com.abbas.note.feature.note.R.string.action_cancel))
                             }
                         }
                     )
